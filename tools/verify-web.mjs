@@ -850,3 +850,21 @@ assert(satCol && !monCol.slice(0, 60).includes('axis-col-weekend'));
 assert(wkHtml.includes('axis-col-weekend') && wkHtml.includes('tint-class'));
 assert(html.includes('nav-capsule-grid') && html.includes('border-radius: 9999px'));
 console.log('[PASS] 3B+3D Polish (A1/A2/B1–B5/C1) + Widget Theme Kinds + Capsule Nav verified');
+
+// 1.0.15 contracts: strong flag in notify signature, exact warning merged, 23:30 stays normal, diet 1000 kcal scale
+assert(html.includes("parts.push('strong=' + (state.strongNotify !== false ? '1' : '0'));"),
+  'notify signature must include the strongNotify flag');
+const courseNotifyLine = html.split('\n').find((l) => l.includes("it.type === 'class' ? 'schedule' : 'today'"));
+assert(courseNotifyLine && courseNotifyLine.includes('strong: state.strongNotify !== false'),
+  'class/due reminders must carry strongNotify');
+const t2330Line = html.split('\n').find((l) => l.includes("title: '日迹 · 23:30 收尾'"));
+assert(t2330Line && !t2330Line.includes('strong'), '23:30 reminder must stay a normal notification');
+assert(html.includes('未授权精确闹钟，可能晚几分钟') && !html.includes("toast('未授权精确闹钟"),
+  'exact permission hint must be merged into the success toast, not a standalone toast');
+assert(html.includes('sum / 1000 * 100') && html.includes('diet-ref') && !html.includes('sum / 700 * 100'),
+  'diet axis must use 1000 kcal full scale with a 700 kcal reference line');
+assert(html.includes("navigator.wakeLock.request('screen')") && html.includes("btn-test-notify") && html.includes('btn-toggle-mastery'),
+  'wake lock, test-ring button and mastery collapse must be wired');
+assert(html.includes("html:not(.native-app) .native-only") && html.includes('native-app'),
+  'native-only settings must collapse on web');
+console.log('[PASS] 1.0.15: strong sig / exact toast merge / 2330 normal / diet 1000 / wake lock / native-only verified');

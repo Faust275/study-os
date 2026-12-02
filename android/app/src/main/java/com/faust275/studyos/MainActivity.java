@@ -8,10 +8,12 @@ import com.faust275.studyos.bridge.DataBridge;
 import com.faust275.studyos.plugin.BackupExportPlugin;
 import com.faust275.studyos.plugin.HealthConnectPlugin;
 import com.faust275.studyos.plugin.NotifyPlugin;
+import com.faust275.studyos.plugin.NotifyScheduler;
 import com.faust275.studyos.plugin.TodayWidgetPlugin;
 
 public class MainActivity extends BridgeActivity {
     private static final String EXTRA_ROUTE = "cp_route";
+    private static final String EXTRA_NOTIFY_ID = "cp_id";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -25,6 +27,7 @@ public class MainActivity extends BridgeActivity {
             WebView wv = getBridge().getWebView();
             wv.addJavascriptInterface(new DataBridge(this), "AndroidBridge");
         }
+        handleNotifyOpen(getIntent());
         applyRoute(getIntent());
     }
 
@@ -32,7 +35,26 @@ public class MainActivity extends BridgeActivity {
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        handleNotifyOpen(intent);
         applyRoute(intent);
+    }
+
+    /**
+     * 点普通提醒通知打开 App：顺手取消剩余补响。
+     * Android 12+ 禁止通知广播跳板拉页，所以取消动作放在 Activity 里做。
+     */
+    private void handleNotifyOpen(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_NOTIFY_ID)) return;
+        int id = intent.getIntExtra(EXTRA_NOTIFY_ID, NotifyScheduler.ID_BASE);
+        try {
+            NotifyScheduler.INSTANCE.cancelAlarm(this, id);
+        } catch (Exception ignored) {}
+        try {
+            android.app.NotificationManager nm =
+                (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(id);
+        } catch (Exception ignored) {}
+        intent.removeExtra(EXTRA_NOTIFY_ID);
     }
 
     private void applyRoute(Intent intent) {

@@ -116,6 +116,17 @@
             android:name=".plugin.NotifyReceiver"
             android:exported="false" />
 
+        <!-- 强提醒全屏响铃页：只能由本应用的全屏通知拉起 -->
+        <activity
+            android:name=".plugin.AlarmActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/AppTheme.Alarm" />
+
         <!-- 开机 / 覆盖安装后重排系统闹钟（否则重启一次提醒就永久消失） -->
         <receiver
             android:name=".plugin.BootReceiver"
@@ -137,6 +148,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />

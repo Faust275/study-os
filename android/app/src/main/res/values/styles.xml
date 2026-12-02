@@ -19,4 +19,12 @@
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
     </style>
+
+    <!-- 强提醒全屏页：无标题栏、全屏、深色底 -->
+    <style name="AppTheme.Alarm" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">#14161B</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
 </resources>

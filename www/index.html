@@ -475,6 +475,8 @@
       .snap-card-82 { flex: 0 0 82%; scroll-snap-align: center; }
       .snap-card-84 { flex: 0 0 84%; scroll-snap-align: center; }
     }
+    html:not(.native-app) .native-only { display: none !important; }
+    html.native-app .web-note { display: none !important; }
   </style>
   <style id="ink-wash-skin">
     html:not(.dark) {
@@ -497,7 +499,10 @@
         radial-gradient(110% 55% at 94% -6%, rgba(27, 84, 97, 0.11), transparent 58%),
         radial-gradient(85% 48% at -8% 42%, rgba(25, 28, 36, 0.05), transparent 66%),
         radial-gradient(90% 42% at 50% 106%, rgba(168, 79, 40, 0.055), transparent 70%);
-      background-attachment: fixed;
+      background-attachment: scroll;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      html:not(.dark) body { background-attachment: fixed; }
     }
     html:not(.dark) body::after {
       content: "";
@@ -508,6 +513,9 @@
       opacity: 0.042;
       mix-blend-mode: multiply;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+    }
+    @media (hover: none), (pointer: coarse) {
+      html:not(.dark) body::after { display: none; }
     }
     html:not(.dark) .app-header {
       background: rgba(246, 243, 236, 0.86) !important;
@@ -733,7 +741,7 @@
     }
     html:not(.dark) .ink-bookear,
     html:not(.dark) .ink-bookear-line { display: none; }
-    @media (min-width: 768px) {
+    @media (min-width: 1280px) {
       html:not(.dark) .ink-bookear {
         display: block;
         position: fixed;
@@ -771,8 +779,9 @@
   .diet-axis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:2px 0 0; }
   .diet-col { display:flex; flex-direction:column; align-items:center; }
   .diet-col .kcal { font-size:10px; line-height:1.4; color:var(--ink-soft); font-variant-numeric:tabular-nums; margin-bottom:3px; min-height:14px; }
-  .diet-col .barwrap { width:100%; height:86px; display:flex; align-items:flex-end; justify-content:center; border-top:1px dashed var(--line); }
-  .diet-col .bar { width:26px; max-height:100%; background:var(--ink); opacity:.82; border-radius:1px 1px 0 0; }
+  .diet-col .barwrap { width:100%; height:86px; display:flex; align-items:flex-end; justify-content:center; position:relative; }
+  .diet-col .bar { position:relative; z-index:1; width:26px; max-height:100%; background:var(--ink); opacity:.82; border-radius:1px 1px 0 0; }
+  .diet-ref { position:absolute; left:12%; right:12%; bottom:70%; border-top:1px dashed var(--line); pointer-events:none; }
   .diet-col.empty .bar { background:transparent; border:1px dashed var(--line); opacity:1; height:34% !important; }
   .diet-col .mt { font-size:10px; color:var(--ink-soft); margin-top:6px; }
   .diet-col .mt b { font-weight:600; }
@@ -785,7 +794,6 @@
   .diet-grp { padding-top:8px; }
   .diet-grp + .diet-grp { border-top:1px solid var(--line); margin-top:6px; }
   .diet-grp-h { display:flex; justify-content:space-between; align-items:baseline; font-size:10px; color:var(--ink-faint); letter-spacing:.06em; }
-  .diet-grp-h b { font-weight:600; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
   .diet-row { padding:7px 0 0; display:flex; align-items:center; justify-content:space-between; font-size:12px; }
 </style>
 </head>
@@ -904,9 +912,12 @@
       <div id="hub-mastery-box" class="hidden surf rounded-2xl border p-3.5 space-y-2">
         <div class="flex items-center justify-between text-xs">
           <span class="font-medium txt-main">知识库存疑例题</span>
-          <span id="hub-mastery-cnt" class="text-[11px] txt-faint num-tab"></span>
+          <span class="flex items-center gap-2">
+            <span id="hub-mastery-cnt" class="text-[11px] txt-faint num-tab"></span>
+            <button type="button" id="btn-toggle-mastery" class="text-[11px] txt-faint hover:underline">展开</button>
+          </span>
         </div>
-        <div id="hub-mastery-list" class="flex flex-wrap gap-1.5"></div>
+        <div id="hub-mastery-list" class="hidden flex flex-wrap gap-1.5"></div>
       </div>
 
       <!-- Near Due List -->
@@ -1383,7 +1394,7 @@
             <span id="diet-kcal-total" class="text-xs num-tab txt-soft">0 / 2100 kcal</span>
           </div>
           <div id="diet-axis" class="diet-axis"></div>
-          <div class="diet-cap">虚线＝每餐约 700 kcal 的参考；空柱表示这一餐还没记。</div>
+          <div class="diet-cap">柱满格 1000 kcal，虚线＝每餐约 700 kcal 的参考；空柱表示这一餐还没记。</div>
           <div class="flex flex-wrap gap-2 items-center">
             <div id="diet-meal-pick" class="diet-meal-pick" role="group" aria-label="选择餐次">
               <button type="button" class="diet-meal-btn" id="diet-meal-breakfast" data-meal="breakfast">早</button>
@@ -1557,7 +1568,30 @@
             <span class="font-medium txt-main">日历与小米手环提醒</span>
             <div class="flex items-center gap-1.5"><button type="button" id="btn-native-notify" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">安卓提醒</button><button type="button" id="btn-export-ics" class="px-3 py-1 rounded-full text-xs whitespace-nowrap" style="background:var(--ink);color:var(--bg)">导出 .ics</button></div>
           </div>
-          <p class="leading-relaxed">11 月 28 日（周六）正式启动；上课、作业、周日家教与 23:30 收尾设为震动提醒。</p>
+          <p class="leading-relaxed">上课、作业、周日家教到点按闹钟标准响铃（强提醒默认开）；23:30 收尾与专注计时为普通提醒。</p>
+          <p class="web-note leading-relaxed">网页版仅支持导出日历；强提醒、铃声、精确闹钟与试响请在安卓 APK 中使用。</p>
+          <div class="native-only space-y-2">
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="font-medium txt-main">强提醒（全屏响铃）</span>
+            <button type="button" id="btn-strong-notify" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">强提醒：开</button>
+          </div>
+          <p class="leading-relaxed">上课、作业到点亮屏响铃，直到点「完成」；未确认每 5 分钟再响，最多 2 次。23:30 收尾与专注计时仍为普通闹钟提醒。</p>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium txt-main">提示铃声</span>
+            <button type="button" id="btn-pick-sound" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap max-w-[200px] truncate">系统默认闹钟</button>
+          </div>
+          <p class="leading-relaxed">全屏响铃与普通提醒共用这个铃声；在系统铃声列表里选「默认」即恢复系统闹钟。</p>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium txt-main">精确闹钟</span>
+            <button type="button" id="btn-exact-notify" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">检查中</button>
+          </div>
+          <p class="leading-relaxed">Android 12 起需单独授权「闹钟和提醒」；未授权时提醒仍会响，但可能晚几分钟。</p>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium txt-main">试响测试</span>
+            <button type="button" id="btn-test-notify" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">5 秒后试响</button>
+          </div>
+          <p class="leading-relaxed">点完请立刻锁屏；5 秒后应亮屏响铃。只验通知链路，不改动正式排程。</p>
+          </div>
         </div>
         <div class="p-3.5 rounded-xl surf-2 space-y-2">
           <div class="flex items-center justify-between">
@@ -2281,6 +2315,8 @@
           doneAlg: {},
           sleepRec: { start: '23:54', end: '07:20', deep: 108, light: 236, rem: 90, awake: 12, awakenings: 1, debtMin: 72, steps: 6840, activeKcal: 245, source: 'demo' },
           notifyEnabled: false,
+          strongNotify: true,
+          ringtoneName: '系统默认闹钟',
           ledger: [
             { id: 'l1', cat: '餐饮', note: '紫金港食堂午饭', amt: 18.5, date: '11月28日' },
             { id: 'l2', cat: '学习', note: '草稿纸与中性笔', amt: 24.0, date: '11月27日' },
@@ -2690,10 +2726,14 @@
         var isDark = !!state.dark;
         document.documentElement.classList.toggle('dark', isDark);
         var tc = document.getElementById('meta-theme-color');
-        if (tc) tc.setAttribute('content', isDark ? '#12141A' : '#F6F3EC');
+        // 纸墨皮肤会改 --bg，顶栏颜色跟着实际底色走，避免浏览器上下两条色带
+        var bg = '';
+        try { bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); } catch (e) {}
+        if (tc) tc.setAttribute('content', bg || (isDark ? '#12141A' : '#F6F3EC'));
         try { window.localStorage.setItem('wb_theme', isDark ? 'dark' : 'light'); } catch (e) {}
       }
       applyTheme();
+      if (window.Capacitor) document.documentElement.classList.add('native-app');
       // === Native Android APK Bridges (Widget + HealthSync + Notify) ===
       function mapWidgetCourse(it) {
         var tr = parseTimeRange(it.effectiveTime || it.t || '', 45);
@@ -3096,6 +3136,7 @@
       var _lsWarned = false;
       var notifyReschedTimer = null;
       var lastNotifySig = '';
+      var lastExactState = null;
       function save() {
         state._savedAt = Date.now();
         var jsonStr = '';
@@ -3460,6 +3501,32 @@
       var secLeft = state.focusMins * 60;
       var running = false;
 
+      // 专注计时期间保持屏幕常亮：WebView 支持 Screen Wake Lock 就直接用，不支持则静默降级
+      var screenWakeLock = null;
+      function holdScreenAwake() {
+        if (typeof navigator === 'undefined' || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+        if (screenWakeLock) return;
+        try {
+          navigator.wakeLock.request('screen').then(function (lock) {
+            // 请求是异步的：极快「开始→结束」时 running 已为 false，锁到手必须立刻还回去
+            if (!running) {
+              try { lock.release(); } catch (e) {}
+              return;
+            }
+            screenWakeLock = lock;
+            try { lock.addEventListener('release', function () { screenWakeLock = null; }); } catch (e) {}
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      function releaseScreenAwake() {
+        if (!screenWakeLock) return;
+        try { screenWakeLock.release(); } catch (e) {}
+        screenWakeLock = null;
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (running && document.visibilityState === 'visible') holdScreenAwake();
+      });
+
       function fmtSec(s) {
         var m = Math.floor(s / 60), r = s % 60;
         return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
@@ -3517,6 +3584,7 @@
       function stopTimer() {
         if (intervalId !== null) { clearInterval(intervalId); intervalId = null; }
         running = false;
+        releaseScreenAwake();
         state.timerStartedAt = 0;
         state.timerDate = '';
         syncTimerUI();
@@ -3550,6 +3618,7 @@
         if (!running) return 0;
         if (intervalId !== null) { clearInterval(intervalId); intervalId = null; }
         running = false;
+        releaseScreenAwake();
         syncFocusAlarm();
         var elapsedSec = Math.max(0, Math.floor((Date.now() - state.timerStartedAt) / 1000));
         var startDate = state.timerDate || timerTodayIso();
@@ -3594,6 +3663,7 @@
         state.timerDurationSec = secLeft;
         state.timerStartedAt = Date.now();
         state.timerDate = timerTodayIso();
+        holdScreenAwake();
         syncTimerUI();
         save();
         intervalId = setInterval(tickTimer, 1000);
@@ -3603,6 +3673,7 @@
       function resumeTimer() {
         if (running || !state.timerStartedAt) return;
         running = true;
+        holdScreenAwake();
         syncTimerUI();
         intervalId = setInterval(tickTimer, 1000);
         syncFocusAlarm();
@@ -3634,6 +3705,7 @@
       function resetTimerRuntime() {
         if (intervalId !== null) { clearInterval(intervalId); intervalId = null; }
         running = false;
+        releaseScreenAwake();
         secLeft = (Number(state.focusMins) || 45) * 60;
         syncTimerUI();
         restoreTimerSession();
@@ -4039,6 +4111,7 @@
               if (doubtful.length) {
                 mBox.classList.remove('hidden');
                 document.getElementById('hub-mastery-cnt').textContent = doubtful.length + ' 题待复盘';
+                syncMasteryToggle();
                 document.getElementById('hub-mastery-list').innerHTML = doubtful.slice(0, 8).map(function (d) {
                   return '<a href="' + HUB + 'lecture-' + encodeURIComponent(d.lid) + '.html#' + encodeURIComponent(d.exId) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full surf-2 text-[11px] txt-main hover:opacity-80">' + esc(d.lid) + ' · ' + esc(d.exId.replace('wb-ex-', '例')) + ' ↗</a>';
                 }).join('');
@@ -5400,10 +5473,10 @@
         document.getElementById('diet-axis').innerHTML = DIET_MEALS.map(function (m) {
           var list = dietByMeal[m.k];
           var sum = list.reduce(function (s, x) { return s + (Number(x.kcal) || 0); }, 0);
-          var pct = Math.max(0, Math.min(100, sum / 700 * 100));
+          var pct = Math.max(0, Math.min(100, sum / 1000 * 100));
           return '<div class="diet-col' + (sum ? '' : ' empty') + '">' +
             '<div class="kcal">' + (sum ? sum : '\u2014') + '</div>' +
-            '<div class="barwrap"><div class="bar" style="height:' + pct + '%"></div></div>' +
+            '<div class="barwrap"><div class="diet-ref"></div><div class="bar" style="height:' + pct + '%"></div></div>' +
             '<div class="mt"><b>' + m.t + '</b><span>' + m.time + '</span></div></div>';
         }).join('');
         document.getElementById('diet-list').innerHTML = DIET_MEALS.map(function (m) {
@@ -6830,6 +6903,18 @@
       document.getElementById('habit-vocab').addEventListener('click', function () { state.vocabDone = toggleHabitAt(state.vocabDone, state.uiIso); save(); renderToday(); renderProgress(); });
       document.getElementById('habit-sleep').addEventListener('click', function () { state.sleepDone = toggleHabitAt(state.sleepDone, state.uiIso); save(); renderToday(); renderProgress(); });
       document.getElementById('btn-toggle-all-due').addEventListener('click', function () { state.showAllDue = !state.showAllDue; save(); renderToday(); });
+      function syncMasteryToggle() {
+        var list = document.getElementById('hub-mastery-list');
+        var btn = document.getElementById('btn-toggle-mastery');
+        if (!list || !btn) return;
+        btn.textContent = list.classList.contains('hidden') ? '展开' : '收起';
+      }
+      document.getElementById('btn-toggle-mastery').addEventListener('click', function () {
+        var list = document.getElementById('hub-mastery-list');
+        if (!list) return;
+        list.classList.toggle('hidden');
+        syncMasteryToggle();
+      });
 
       document.getElementById('btn-now-focus').addEventListener('click', function () {
         if (running) {
@@ -6965,7 +7050,7 @@
         if (b) b.addEventListener('click', function () { dietMealSel = m.k; syncDietMealBtns(); });
       });
 
-      document.getElementById('btn-open-settings').addEventListener('click', function () { openOverlay('settings-modal'); refreshBackupReminder(); });
+      document.getElementById('btn-open-settings').addEventListener('click', function () { openOverlay('settings-modal'); refreshBackupReminder(); syncStrongNotifyBtn(); syncRingtoneBtn(); syncNotifyStatus(); });
 
       document.getElementById('btn-new-goal').addEventListener('click', function () { openGoalDialog(null); });
       document.getElementById('today-goal-strip').addEventListener('click', function () {
@@ -7286,7 +7371,7 @@
             var fireMin = Math.max(0, tr.sM - 10);
             var fireAt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), Math.floor(fireMin / 60), fireMin % 60, 0).getTime();
             if (fireAt > baseNow) {
-              items.push({ id: nid++, at: fireAt, title: '10分钟后：' + it.title, body: it.effectiveTime + (it.sub ? (' · ' + it.sub) : ''), route: it.type === 'class' ? 'schedule' : 'today' });
+              items.push({ id: nid++, at: fireAt, title: '10分钟后：' + it.title, body: it.effectiveTime + (it.sub ? (' · ' + it.sub) : ''), route: it.type === 'class' ? 'schedule' : 'today', strong: state.strongNotify !== false });
             }
           });
         }
@@ -7307,6 +7392,7 @@
             parts.push(it.key + '@' + it.effectiveTime + '#' + it.title);
           });
         }
+        parts.push('strong=' + (state.strongNotify !== false ? '1' : '0'));
         return parts.join(';');
       }
 
@@ -7349,7 +7435,15 @@
           }
           if (!silent) {
             if (scheduled <= 0) toast('未能排入提醒，请确认系统通知权限已开启');
-            else toast('已排程未来 21 天上课、作业与 23:30 提醒' + (skipped > 0 ? ('（跳过 ' + skipped + ' 条）') : ''));
+            else toast('已排程未来 21 天上课、作业与 23:30 提醒' + (skipped > 0 ? ('（跳过 ' + skipped + ' 条）') : '') + ((res && res.exact === false) ? '；未授权精确闹钟，可能晚几分钟' : ''));
+          }
+          if (!silent && state.strongNotify !== false && typeof np.available === 'function') {
+            Promise.resolve(np.available()).then(function (st) {
+              if (st && st.fullScreen === false) {
+                toast('还需允许「全屏通知」，锁屏才能亮屏响铃');
+                if (typeof np.openFullScreenSettings === 'function') np.openFullScreenSettings();
+              }
+            }).catch(function () {});
           }
         }).catch(function (err) {
           if (err && err.message === 'permission_denied') return;
@@ -7362,6 +7456,111 @@
 
       document.getElementById('btn-native-notify').addEventListener('click', function () {
         scheduleNativeNotifications(false);
+      });
+
+      function syncStrongNotifyBtn() {
+        var b = document.getElementById('btn-strong-notify');
+        if (!b) return;
+        var on = state.strongNotify !== false;
+        b.textContent = '强提醒：' + (on ? '开' : '关');
+        b.style.background = on ? 'var(--ink)' : '';
+        b.style.color = on ? 'var(--bg)' : '';
+      }
+
+      document.getElementById('btn-strong-notify').addEventListener('click', function () {
+        var np = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Notify;
+        if (!np) {
+          toast('网页版没有原生提醒；安装安卓 APK 后生效');
+          return;
+        }
+        state.strongNotify = state.strongNotify === false;
+        save();
+        syncStrongNotifyBtn();
+        toast(state.strongNotify ? '强提醒已开启：到点亮屏响铃' : '已改为普通闹钟提醒');
+        if (state.strongNotify && typeof np.available === 'function') {
+          Promise.resolve(np.available()).then(function (st) {
+            if (st && st.fullScreen === false) {
+              toast('还需允许「全屏通知」才能在锁屏亮屏');
+              if (typeof np.openFullScreenSettings === 'function') np.openFullScreenSettings();
+            }
+          }).catch(function () {});
+        }
+        if (state.notifyEnabled) scheduleNativeNotifications(true);
+      });
+      syncStrongNotifyBtn();
+
+      function syncRingtoneBtn() {
+        var b = document.getElementById('btn-pick-sound');
+        if (!b) return;
+        b.textContent = state.ringtoneName || '系统默认闹钟';
+      }
+
+      document.getElementById('btn-pick-sound').addEventListener('click', function () {
+        var np = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Notify;
+        if (!np || typeof np.pickSound !== 'function') {
+          toast('网页版没有原生提醒；安装安卓 APK 后可更换铃声');
+          return;
+        }
+        Promise.resolve(np.pickSound()).then(function (res) {
+          if (!res || res.cancelled) return;
+          state.ringtoneName = res.default ? '系统默认闹钟' : (res.title || '自定义铃声');
+          save();
+          syncRingtoneBtn();
+          toast('铃声已更新：' + state.ringtoneName);
+        }).catch(function () { toast('铃声选择失败'); });
+      });
+      document.getElementById('btn-test-notify').addEventListener('click', function () {
+        var np = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Notify;
+        if (!np || typeof np.testStrong !== 'function') {
+          toast('网页版没有原生提醒；安装安卓 APK 后可试响');
+          return;
+        }
+        Promise.resolve(np.testStrong()).then(function (res) {
+          if (res && res.scheduled) toast('5 秒后试响：请立刻锁屏；没响就检查通知/全屏/精确闹钟权限');
+          else toast('试响排程失败，请检查通知权限');
+        }).catch(function () { toast('试响排程失败'); });
+      });
+      syncRingtoneBtn();
+
+      function syncNotifyStatus() {
+        var np = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Notify;
+        var b = document.getElementById('btn-exact-notify');
+        if (!np || typeof np.available !== 'function') {
+          if (b) { b.textContent = '仅安卓'; b.disabled = true; }
+          return;
+        }
+        Promise.resolve(np.available()).then(function (st) {
+          if (!st) return;
+          if (typeof st.soundTitle === 'string' && st.soundTitle) {
+            state.ringtoneName = st.soundTitle;
+            syncRingtoneBtn();
+          }
+          var ok = st.exact !== false;
+          // 去系统设置授权后回到 App：从「无精确权限」变「已授权」时补排一次，把窗口闹钟升级成精确闹钟
+          if (lastExactState === false && ok && state.notifyEnabled) scheduleNativeNotifications(true);
+          lastExactState = ok;
+          if (!b) return;
+          b.textContent = ok ? '已授权' : '去授权';
+          b.disabled = ok;
+          b.style.background = ok ? '' : 'var(--ink)';
+          b.style.color = ok ? '' : 'var(--bg)';
+        }).catch(function () {});
+      }
+
+      document.getElementById('btn-exact-notify').addEventListener('click', function () {
+        var np = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Notify;
+        if (!np || typeof np.openExactAlarmSettings !== 'function') {
+          toast('网页版无需此设置');
+          return;
+        }
+        Promise.resolve(np.openExactAlarmSettings()).then(function () {
+          setTimeout(syncNotifyStatus, 1200);
+        }).catch(function () { toast('无法打开精确闹钟设置'); });
+      });
+
+      // 从系统设置授权回来时 WebView 不会重建，靠回到前台事件刷新状态并补排
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') syncNotifyStatus();
       });
 
       function icsEscape(s) {
