@@ -146,6 +146,7 @@ function createHarness(initialStorage = {}, opts = {}) {
       if (sel === '.cal-m-btn') return calBtns;
       if (sel === '.tab-view') return tabViews;
       if (sel === '.nav-btn') return navBtns;
+      if (sel === '[data-theme-pick]') return themePickBtns;
       return [];
     },
     createElement(tag) { return new FakeElement('', tag, document); },
@@ -195,6 +196,12 @@ function createHarness(initialStorage = {}, opts = {}) {
     const b = new FakeElement('', 'button', document);
     b.className = 'nav-btn';
     b.setAttribute('data-tab', m[1]);
+    return b;
+  });
+  const themePickBtns = Array.from(html.matchAll(/<button[^>]*\bdata-theme-pick="([^"]+)"[^>]*>/g), (m) => {
+    const b = new FakeElement('', 'button', document);
+    b.className = 'theme-seg-btn';
+    b.setAttribute('data-theme-pick', m[1]);
     return b;
   });
 
@@ -334,6 +341,7 @@ function createHarness(initialStorage = {}, opts = {}) {
     elements,
     store,
     document,
+    themePickBtns,
     pushedSnapshots,
     scheduledAlarms,
     savedExports,
@@ -370,10 +378,18 @@ const snapNext = hNextDay.pushedSnapshots[hNextDay.pushedSnapshots.length - 1];
 assert(snapNext && snapNext.scheduleByDate['2026-11-28'].length > 0, '2026-11-28 schedule should be active on launch day');
 console.log('[PASS] Next-day clock 2026-11-28 dynamically shifts countdowns to 39 / 49 / 70 天后');
 
-assert.equal(h1.elements.get('meta-theme-color').getAttribute('content'), '#F6F3EC');
+assert.equal(h1.elements.get('meta-theme-color').getAttribute('content'), '#F4F0E6');
+assert(h1.document.documentElement.classList.contains('theme-paper'));
 h1.elements.get('btn-toggle-theme').click();
 assert.equal(h1.elements.get('meta-theme-color').getAttribute('content'), '#12141A');
-console.log('[PASS] meta-theme-color syncs with light/dark theme (#F6F3EC <-> #12141A)');
+assert(h1.document.documentElement.classList.contains('dark') && !h1.document.documentElement.classList.contains('theme-paper'));
+h1.elements.get('btn-toggle-theme').click();
+assert.equal(h1.elements.get('meta-theme-color').getAttribute('content'), '#FFFFFF');
+assert(h1.document.documentElement.classList.contains('eink') && !h1.document.documentElement.classList.contains('dark') && !h1.document.documentElement.classList.contains('theme-paper'));
+h1.elements.get('btn-toggle-theme').click();
+assert.equal(h1.elements.get('meta-theme-color').getAttribute('content'), '#F4F0E6');
+assert(h1.document.documentElement.classList.contains('theme-paper'));
+console.log('[PASS] 3-state theme cycle (paper #F4F0E6 -> dark #12141A -> eink #FFFFFF -> paper) verified');
 
 const calGridHtml = h1.elements.get('cal-grid').innerHTML;
 assert(calGridHtml.includes('十九') && calGridHtml.includes('廿一') && calGridHtml.includes('正式启动'));
@@ -890,3 +906,46 @@ assert(html.includes('id="btn-sync-pair-export"') && html.includes('id="btn-sync
 assert(html.includes('sync-pair-with-token') && html.includes('配对文件含配对码'),
   'pairing file must warn about code sensitivity and opt-in token export');
 console.log('[PASS] 1.1.0: cloud sync wired (GitHub repo + pairing meta / settings card / conflict sheet / engine hooks)');
+
+// Test Case L (1.2.0): 3-state Theme Migration + Settings Segment Picker + E-Ink Hardware-Safe CSS Contract + 404 Hint
+const legacyDarkState = JSON.parse(h1.store.get('study_os_state'));
+delete legacyDarkState.theme;
+legacyDarkState.dark = true;
+const hLegacyDark = createHarness({ study_os_state: JSON.stringify(legacyDarkState) });
+assert(hLegacyDark.document.documentElement.classList.contains('dark') && !hLegacyDark.document.documentElement.classList.contains('theme-paper'));
+assert.equal(hLegacyDark.elements.get('meta-theme-color').getAttribute('content'), '#12141A');
+
+legacyDarkState.dark = false;
+const hLegacyLight = createHarness({ study_os_state: JSON.stringify(legacyDarkState) });
+assert(hLegacyLight.document.documentElement.classList.contains('theme-paper') && !hLegacyLight.document.documentElement.classList.contains('dark'));
+assert.equal(hLegacyLight.elements.get('meta-theme-color').getAttribute('content'), '#F4F0E6');
+
+legacyDarkState.theme = 'eink';
+legacyDarkState.dark = false;
+const hEinkBoot = createHarness({ study_os_state: JSON.stringify(legacyDarkState) });
+assert(hEinkBoot.document.documentElement.classList.contains('eink') && !hEinkBoot.document.documentElement.classList.contains('theme-paper'));
+assert.equal(hEinkBoot.elements.get('meta-theme-color').getAttribute('content'), '#FFFFFF');
+const einkSegBtn = hEinkBoot.themePickBtns.find((b) => b.getAttribute('data-theme-pick') === 'eink');
+const paperSegBtn = hEinkBoot.themePickBtns.find((b) => b.getAttribute('data-theme-pick') === 'paper');
+assert(einkSegBtn && einkSegBtn.classList.contains('theme-seg-active'));
+assert(paperSegBtn && !paperSegBtn.classList.contains('theme-seg-active'));
+paperSegBtn.click();
+assert(hEinkBoot.document.documentElement.classList.contains('theme-paper') && !hEinkBoot.document.documentElement.classList.contains('eink'));
+assert(paperSegBtn.classList.contains('theme-seg-active') && !einkSegBtn.classList.contains('theme-seg-active'));
+
+const inkSkinMatch = html.match(/<style id="ink-wash-skin">([\s\S]*?)<\/style>/);
+assert(inkSkinMatch && !inkSkinMatch[1].includes('html:not(.dark)') && inkSkinMatch[1].includes('html.theme-paper') && inkSkinMatch[1].includes('html.dark #quota-card h1::before'),
+  'ink-wash-skin must be strictly gated behind html.theme-paper and include dark seals');
+const einkSkinMatch = html.match(/<style id="eink-skin">([\s\S]*?)<\/style>/);
+assert(einkSkinMatch, 'eink-skin style block must exist');
+assert(
+  einkSkinMatch[1].includes('animation: none') &&
+  einkSkinMatch[1].includes('box-shadow: none') &&
+  einkSkinMatch[1].includes('backdrop-filter: none') &&
+  einkSkinMatch[1].includes('#FFFFFF') &&
+  einkSkinMatch[1].includes('#000000'),
+  'eink-skin must enforce pure black/white contrast and disable animations, shadows, and blur'
+);
+assert(html.includes('id="theme-seg-group"') && html.includes("code === 'NOT_FOUND'"),
+  'settings theme switcher and NOT_FOUND sync error message must exist');
+console.log('[PASS] 1.2.0: 3-state theme migration / settings switcher / E-Ink zero-ghosting CSS / NOT_FOUND hint verified');

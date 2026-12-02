@@ -10,15 +10,15 @@
       color-scheme: light;
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
-      --bg: #F6F3EC;
-      --surface: #FFFEFA;
-      --surface-2: #EFECE4;
-      --surface-elev: rgba(255, 254, 250, 0.88);
-      --ink: #191C24;
-      --ink-soft: #555B6E;
-      --ink-faint: #888E9F;
-      --line: #E4DFD5;
-      --line-strong: #D3CCC0;
+      --bg: #F4F0E6;
+      --surface: #FCF9F2;
+      --surface-2: #EDE7DA;
+      --surface-elev: rgba(252, 249, 242, 0.88);
+      --ink: #191A1F;
+      --ink-soft: #55555F;
+      --ink-faint: #8A857A;
+      --line: #DED5C5;
+      --line-strong: #CFC4B2;
       --ana: #1B5461;
       --ana-ink: #123D47;
       --ana-soft: rgba(27, 84, 97, 0.10);
@@ -477,9 +477,14 @@
     }
     html:not(.native-app) .native-only { display: none !important; }
     html.native-app .web-note { display: none !important; }
+    .theme-seg-group { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 9999px; overflow: hidden; background: var(--surface); }
+    .theme-seg-btn { font-size: 11px; padding: 4px 10px; color: var(--ink-soft); background: transparent; white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease; }
+    .theme-seg-btn + .theme-seg-btn { border-left: 1px solid var(--line); }
+    .theme-seg-btn.theme-seg-active { background: var(--ink); color: var(--bg); font-weight: 600; }
+    .ink-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent); }
   </style>
   <style id="ink-wash-skin">
-    html:not(.dark) {
+    html.theme-paper {
       --bg: #F4F0E6;
       --surface: #FCF9F2;
       --surface-2: #EDE7DA;
@@ -493,7 +498,7 @@
       --shadow-float: 0 16px 38px -14px rgba(25, 28, 36, 0.26);
       --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
     }
-    html:not(.dark) body {
+    html.theme-paper body {
       background-color: var(--bg);
       background-image:
         radial-gradient(110% 55% at 94% -6%, rgba(27, 84, 97, 0.11), transparent 58%),
@@ -502,9 +507,9 @@
       background-attachment: scroll;
     }
     @media (hover: hover) and (pointer: fine) {
-      html:not(.dark) body { background-attachment: fixed; }
+      html.theme-paper body { background-attachment: fixed; }
     }
-    html:not(.dark) body::after {
+    html.theme-paper body::after {
       content: "";
       position: fixed;
       inset: 0;
@@ -515,20 +520,20 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
     }
     @media (hover: none), (pointer: coarse) {
-      html:not(.dark) body::after { display: none; }
+      html.theme-paper body::after { display: none; }
     }
-    html:not(.dark) .app-header {
+    html.theme-paper .app-header {
       background: rgba(246, 243, 236, 0.86) !important;
       border-color: rgba(207, 196, 178, 0.68) !important;
       box-shadow: 0 1px 0 rgba(25, 28, 36, 0.035);
     }
-    html:not(.dark) .app-nav {
+    html.theme-paper .app-nav {
       background: rgba(246, 243, 236, 0.9) !important;
       border-color: rgba(207, 196, 178, 0.9) !important;
     }
-    html:not(.dark) #top-date-title,
-    html:not(.dark) #top-day-sub { letter-spacing: 0.045em; }
-    html:not(.dark) .today-hero {
+    html.theme-paper #top-date-title,
+    html.theme-paper #top-day-sub { letter-spacing: 0.045em; }
+    html.theme-paper .today-hero {
       position: relative;
       overflow: hidden;
       background: linear-gradient(158deg, #FFFDF6 0%, #F1E6D3 100%);
@@ -537,8 +542,8 @@
       box-shadow: none;
       clip-path: polygon(0.10% 7.00%,0.25% 4.20%,0.80% 1.90%,1.90% 0.80%,3.40% 0.30%,5.00% 0.85%,7.50% 0.30%,10.00% 0.71%,12.50% 1.31%,15.00% 0.32%,17.50% 1.59%,20.00% 1.40%,22.50% 1.64%,25.00% 0.95%,27.50% 0.91%,30.00% 1.65%,32.50% 1.31%,35.00% 1.12%,37.50% 1.29%,40.00% 1.34%,42.50% 0.23%,45.00% 0.24%,47.50% 0.39%,50.00% 1.05%,52.50% 1.81%,55.00% 0.82%,57.50% 0.61%,60.00% 1.77%,62.50% 0.35%,65.00% 0.95%,67.50% 0.34%,70.00% 1.12%,72.50% 0.20%,75.00% 1.09%,77.50% 1.74%,80.00% 0.33%,82.50% 0.15%,85.00% 0.72%,87.50% 0.25%,90.00% 1.30%,92.50% 0.90%,95.00% 1.31%,96.60% 0.30%,98.10% 0.80%,99.20% 1.90%,99.75% 4.20%,99.90% 7.00%,99.33% 9.00%,99.42% 14.00%,99.77% 19.00%,99.74% 24.00%,99.55% 29.00%,99.19% 34.00%,99.70% 39.00%,99.31% 44.00%,99.83% 49.00%,99.12% 54.00%,98.96% 59.00%,99.45% 64.00%,99.65% 69.00%,99.58% 74.00%,99.06% 79.00%,99.03% 84.00%,99.23% 89.00%,99.90% 93.00%,99.75% 95.80%,99.20% 98.10%,98.10% 99.30%,96.60% 99.70%,95.00% 99.19%,92.50% 98.79%,90.00% 99.23%,87.50% 98.10%,85.00% 99.26%,82.50% 98.46%,80.00% 98.93%,77.50% 98.62%,75.00% 99.29%,72.50% 98.37%,70.00% 98.60%,67.50% 99.51%,65.00% 99.33%,62.50% 98.43%,60.00% 98.71%,57.50% 99.73%,55.00% 99.09%,52.50% 98.84%,50.00% 98.36%,47.50% 98.14%,45.00% 99.22%,42.50% 99.61%,40.00% 98.42%,37.50% 99.39%,35.00% 98.41%,32.50% 98.20%,30.00% 98.12%,27.50% 98.57%,25.00% 99.01%,22.50% 99.30%,20.00% 98.14%,17.50% 99.56%,15.00% 99.84%,12.50% 98.35%,10.00% 99.41%,7.50% 99.83%,5.00% 98.26%,3.40% 99.70%,1.90% 99.30%,0.80% 98.10%,0.25% 95.80%,0.10% 93.00%,0.81% 91.00%,0.16% 86.00%,0.62% 81.00%,0.92% 76.00%,0.21% 71.00%,0.20% 66.00%,0.46% 61.00%,0.43% 56.00%,0.98% 51.00%,0.33% 46.00%,0.44% 41.00%,0.11% 36.00%,0.69% 31.00%,0.76% 26.00%,0.95% 21.00%,1.02% 16.00%,0.48% 11.00%);
     }
-    html:not(.dark) .today-hero::before { display: none; }
-    html:not(.dark) .today-hero::after {
+    html.theme-paper .today-hero::before { display: none; }
+    html.theme-paper .today-hero::after {
       content: "迹";
       position: absolute;
       z-index: -1;
@@ -553,9 +558,9 @@
       pointer-events: none;
       user-select: none;
     }
-    html:not(.dark) .today-hero > * { position: relative; z-index: 1; }
-    html:not(.dark) #hero-kicker { letter-spacing: 0.055em; }
-    html:not(.dark) #hero-kicker::before {
+    html.theme-paper .today-hero > * { position: relative; z-index: 1; }
+    html.theme-paper #hero-kicker { letter-spacing: 0.055em; }
+    html.theme-paper #hero-kicker::before {
       content: "日";
       display: inline-grid;
       place-items: center;
@@ -571,8 +576,8 @@
       transform: rotate(-3deg) translateY(-1px);
       box-shadow: 0 1px 2px rgba(122, 53, 22, 0.25);
     }
-    html:not(.dark) #hero-date { font-size: 2.12rem; letter-spacing: 0.015em; }
-    html:not(.dark) #hero-date::after {
+    html.theme-paper #hero-date { font-size: 2.12rem; letter-spacing: 0.015em; }
+    html.theme-paper #hero-date::after {
       content: "";
       display: block;
       width: 126px;
@@ -581,12 +586,12 @@
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='10' viewBox='0 0 160 10'%3E%3Cpath d='M2 6 C 34 2 70 8 100 4 S 142 4 158 6' fill='none' stroke='%23191C24' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left center / contain;
       opacity: 0.34;
     }
-    html:not(.dark) .hero-topic-pill {
+    html.theme-paper .hero-topic-pill {
       background: rgba(255, 254, 250, 0.55) !important;
       border: 1px solid rgba(207, 196, 178, 0.62);
     }
-    html:not(.dark) .hero-day-rail { border-top: 0 !important; position: relative; }
-    html:not(.dark) .hero-day-rail::before {
+    html.theme-paper .hero-day-rail { border-top: 0 !important; position: relative; }
+    html.theme-paper .hero-day-rail::before {
       content: "";
       position: absolute;
       left: 0;
@@ -597,37 +602,37 @@
       pointer-events: none;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 10' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='n' x='-5%25' y='-50%25' width='110%25' height='200%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.8' numOctaves='3' seed='37'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0.4 0.7 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cmask id='m' mask-type='alpha'%3E%3Crect width='900' height='10' fill='white' filter='url(%23n)'/%3E%3C/mask%3E%3C/defs%3E%3Cpath d='M6 6.0 C 216.0 2.2, 495.0 7.8, 675.0 5.0 C 792.0 3.2, 837.0 6.2, 894 4.6' fill='none' stroke='%2323262C' stroke-width='4.2' stroke-linecap='round' mask='url(%23m)'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
     }
-    html:not(.dark) .hero-ring-track { stroke: rgba(25, 28, 36, 0.12); }
-    html:not(.dark) #today-health-hint {
+    html.theme-paper .hero-ring-track { stroke: rgba(25, 28, 36, 0.12); }
+    html.theme-paper #today-health-hint {
       background: rgba(255, 254, 250, 0.48) !important;
       border: 1px solid rgba(207, 196, 178, 0.55) !important;
       border-left: 2px solid rgba(168, 79, 40, 0.55) !important;
       border-radius: 4px 14px 14px 4px !important;
       box-shadow: none !important;
     }
-    html:not(.dark) .now-hero-card {
+    html.theme-paper .now-hero-card {
       background: linear-gradient(158deg, rgba(255, 254, 250, 0.97) 0%, rgba(248, 243, 233, 0.94) 100%) !important;
       border-color: rgba(207, 196, 178, 0.78) !important;
       border-radius: 22px !important;
       box-shadow: 0 1px 1px rgba(25, 28, 36, 0.03), 0 22px 40px -36px rgba(25, 28, 36, 0.32) !important;
     }
-    html:not(.dark) .now-hero-card::before {
+    html.theme-paper .now-hero-card::before {
       width: 3px !important;
       background: linear-gradient(180deg, transparent 0%, var(--now-bar) 14%, var(--now-bar) 86%, transparent 100%) !important;
       opacity: 0.9;
     }
-    html:not(.dark) #now-title { font-size: 1.1rem; letter-spacing: 0.015em; }
-    html:not(.dark) #btn-now-focus {
+    html.theme-paper #now-title { font-size: 1.1rem; letter-spacing: 0.015em; }
+    html.theme-paper #btn-now-focus {
       border-radius: 10px;
       letter-spacing: 0.05em;
       box-shadow: 0 5px 12px -9px rgba(25, 28, 36, 0.9);
     }
-    html:not(.dark) #view-today h2 {
+    html.theme-paper #view-today h2 {
       font-family: var(--font-serif);
       letter-spacing: 0.1em;
       font-weight: 600;
     }
-    html:not(.dark) #view-today h2::before {
+    html.theme-paper #view-today h2::before {
       content: "";
       display: inline-block;
       width: 5px;
@@ -638,28 +643,28 @@
       opacity: 0.65;
       vertical-align: 1px;
     }
-    html:not(.dark) #due-list {
+    html.theme-paper #due-list {
       background: rgba(255, 254, 250, 0.78) !important;
       border-color: rgba(207, 196, 178, 0.76) !important;
       box-shadow: none !important;
     }
-    html:not(.dark) #view-progress h1,
-    html:not(.dark) #view-progress h2 {
+    html.theme-paper #view-progress h1,
+    html.theme-paper #view-progress h2 {
       font-family: var(--font-serif);
       letter-spacing: 0.045em;
     }
-    html:not(.dark) #view-progress .surf {
+    html.theme-paper #view-progress .surf {
       background: linear-gradient(158deg, rgba(255, 251, 242, 0.99) 0%, rgba(247, 238, 224, 0.97) 100%) !important;
       border-color: rgba(199, 183, 156, 0.62) !important;
       box-shadow: 0 1px 1px rgba(25, 28, 36, 0.03), 0 24px 46px -42px rgba(25, 28, 36, 0.30) !important;
     }
-    html:not(.dark) #quota-card {
+    html.theme-paper #quota-card {
       position: relative;
       overflow: hidden;
       border-radius: 22px;
       clip-path: polygon(0.10% 7.00%,0.25% 4.20%,0.80% 1.90%,1.90% 0.80%,3.40% 0.30%,5.00% 0.80%,7.50% 0.60%,10.00% 0.38%,12.50% 1.47%,15.00% 0.76%,17.50% 0.94%,20.00% 0.94%,22.50% 0.63%,25.00% 1.53%,27.50% 0.59%,30.00% 1.57%,32.50% 1.66%,35.00% 0.88%,37.50% 0.47%,40.00% 0.06%,42.50% 1.10%,45.00% 1.73%,47.50% 0.50%,50.00% 1.84%,52.50% 1.46%,55.00% 0.78%,57.50% 0.50%,60.00% 0.11%,62.50% 0.30%,65.00% 1.72%,67.50% 1.71%,70.00% 1.07%,72.50% 1.13%,75.00% 0.78%,77.50% 0.98%,80.00% 0.90%,82.50% 0.63%,85.00% 0.72%,87.50% 1.27%,90.00% 0.79%,92.50% 1.61%,95.00% 1.53%,96.60% 0.30%,98.10% 0.80%,99.20% 1.90%,99.75% 4.20%,99.90% 7.00%,99.24% 9.00%,99.35% 14.00%,99.30% 19.00%,99.21% 24.00%,98.92% 29.00%,99.02% 34.00%,98.87% 39.00%,99.79% 44.00%,99.42% 49.00%,99.74% 54.00%,99.61% 59.00%,99.59% 64.00%,99.05% 69.00%,99.50% 74.00%,99.75% 79.00%,98.99% 84.00%,98.88% 89.00%,99.90% 93.00%,99.75% 95.80%,99.20% 98.10%,98.10% 99.30%,96.60% 99.70%,95.00% 98.64%,92.50% 99.01%,90.00% 99.46%,87.50% 99.71%,85.00% 98.91%,82.50% 99.81%,80.00% 99.35%,77.50% 98.31%,75.00% 99.13%,72.50% 99.64%,70.00% 99.83%,67.50% 98.09%,65.00% 99.46%,62.50% 99.17%,60.00% 99.44%,57.50% 98.34%,55.00% 98.16%,52.50% 99.30%,50.00% 99.01%,47.50% 98.61%,45.00% 99.51%,42.50% 98.80%,40.00% 99.82%,37.50% 98.85%,35.00% 99.77%,32.50% 99.26%,30.00% 98.26%,27.50% 98.43%,25.00% 98.93%,22.50% 98.16%,20.00% 98.42%,17.50% 98.15%,15.00% 98.97%,12.50% 99.65%,10.00% 99.80%,7.50% 99.64%,5.00% 98.59%,3.40% 99.70%,1.90% 99.30%,0.80% 98.10%,0.25% 95.80%,0.10% 93.00%,0.40% 91.00%,0.41% 86.00%,0.25% 81.00%,0.14% 76.00%,0.29% 71.00%,0.22% 66.00%,0.49% 61.00%,0.33% 56.00%,1.03% 51.00%,0.54% 46.00%,0.47% 41.00%,0.97% 36.00%,0.39% 31.00%,1.00% 26.00%,0.57% 21.00%,0.63% 16.00%,0.68% 11.00%);
     }
-    html:not(.dark) #quota-card::before {
+    html.theme-paper #quota-card::before {
       content: "额";
       position: absolute;
       z-index: -1;
@@ -674,9 +679,9 @@
       pointer-events: none;
       user-select: none;
     }
-    html:not(.dark) #quota-card > * { position: relative; z-index: 1; }
-    html:not(.dark) #quota-card h1 { font-size: 18px; font-weight: 700; }
-    html:not(.dark) #quota-card h1::before {
+    html.theme-paper #quota-card > * { position: relative; z-index: 1; }
+    html.theme-paper #quota-card h1 { font-size: 18px; font-weight: 700; }
+    html.theme-paper #quota-card h1::before {
       content: "日";
       display: inline-grid;
       place-items: center;
@@ -692,7 +697,7 @@
       transform: rotate(-3deg) translateY(-1px);
       box-shadow: 0 1px 2px rgba(122, 53, 22, 0.25);
     }
-    html:not(.dark) #quota-card h1::after {
+    html.theme-paper #quota-card h1::after {
       content: "";
       display: block;
       width: 118px;
@@ -704,7 +709,7 @@
       -webkit-mask-image: linear-gradient(90deg, #000 0, #000 78%, transparent 100%);
       mask-image: linear-gradient(90deg, #000 0, #000 78%, transparent 100%);
     }
-    html:not(.dark) #quota-plans-list .qdot-btn.text-white {
+    html.theme-paper #quota-plans-list .qdot-btn.text-white {
       background: linear-gradient(150deg, #B23A2A, #9C2F21 55%, #8A261A 100%) !important;
       color: transparent !important;
       border: 0 !important;
@@ -719,7 +724,7 @@
       align-items: center;
       justify-content: center;
     }
-    html:not(.dark) #quota-plans-list .qdot-btn.text-white::after {
+    html.theme-paper #quota-plans-list .qdot-btn.text-white::after {
       content: "完";
       color: #FCF4E6;
       font-family: var(--font-serif);
@@ -727,8 +732,8 @@
       font-weight: 700;
       line-height: 1;
     }
-    html:not(.dark) .ink-sheet-wrap { position: relative; isolation: isolate; }
-    html:not(.dark) .ink-sheet-wrap::before {
+    html.theme-paper .ink-sheet-wrap { position: relative; isolation: isolate; }
+    html.theme-paper .ink-sheet-wrap::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -736,13 +741,13 @@
       pointer-events: none;
       border-radius: 22px;
       border: 1px solid rgba(178, 157, 123, 0.7);
-      transform: rotate(1.4deg) translate(9px, 14px);
+      transform: rotate(0.9deg) translate(5px, 7px);
       background: linear-gradient(158deg, #F1E5CC 0%, #E2D2B2 100%);
     }
-    html:not(.dark) .ink-bookear,
-    html:not(.dark) .ink-bookear-line { display: none; }
+    html.theme-paper .ink-bookear,
+    html.theme-paper .ink-bookear-line { display: none; }
     @media (min-width: 1280px) {
-      html:not(.dark) .ink-bookear {
+      html.theme-paper .ink-bookear {
         display: block;
         position: fixed;
         right: 12px;
@@ -755,7 +760,7 @@
         z-index: 60;
         pointer-events: none;
       }
-      html:not(.dark) .ink-bookear-line {
+      html.theme-paper .ink-bookear-line {
         display: block;
         position: fixed;
         right: 31px;
@@ -767,8 +772,200 @@
         pointer-events: none;
       }
     }
+    html.dark #hero-kicker::before,
+    html.dark #quota-card h1::before {
+      content: "日";
+      display: inline-grid;
+      place-items: center;
+      width: 16px;
+      height: 16px;
+      margin-right: 5px;
+      border-radius: 4px;
+      background: #A94432;
+      color: #F4EFE4;
+      font-family: var(--font-serif);
+      font-size: 10px;
+      line-height: 1;
+      transform: rotate(-3deg) translateY(-1px);
+    }
+    html.dark #quota-plans-list .qdot-btn.text-white {
+      background: #9E3929 !important;
+      color: transparent !important;
+      border: 0 !important;
+      border-radius: 2px !important;
+      width: 24px !important;
+      height: 24px !important;
+      transform: rotate(-6deg);
+      font-size: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html.dark #quota-plans-list .qdot-btn.text-white::after {
+      content: "完";
+      color: #F4EFE4;
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+    }
   </style>
-  <meta id="meta-theme-color" name="theme-color" content="#F6F3EC">
+  <style id="eink-skin">
+    html.eink {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-2: #F2F2F2;
+      --surface-elev: #FFFFFF;
+      --ink: #000000;
+      --ink-soft: #222222;
+      --ink-faint: #4A4A4A;
+      --line: #767676;
+      --line-strong: #000000;
+      --ana: #000000;
+      --ana-ink: #000000;
+      --ana-soft: #F2F2F2;
+      --ana-border: #000000;
+      --alg: #000000;
+      --alg-ink: #000000;
+      --alg-soft: #FFFFFF;
+      --alg-border: #000000;
+      --due: #000000;
+      --due-ink: #000000;
+      --due-soft: #F2F2F2;
+      --due-border: #000000;
+      --rest: #222222;
+      --rest-ink: #222222;
+      --rest-soft: #FFFFFF;
+      --rest-border: #333333;
+      --ok: #000000;
+      --ok-ink: #000000;
+      --ok-soft: #FFFFFF;
+      --ok-border: #000000;
+      --danger: #000000;
+      --danger-ink: #000000;
+      --danger-soft: #F2F2F2;
+      --danger-border: #000000;
+      --warn-ink: #000000;
+      --warn-soft: #F2F2F2;
+      --warn-border: #000000;
+      --shadow-card: none;
+      --shadow-float: none;
+    }
+    html.eink, html.eink * { scroll-behavior: auto !important; }
+    html.eink *, html.eink *::before, html.eink *::after {
+      animation: none !important;
+      transition: none !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    html.eink body {
+      background: #FFFFFF !important;
+      background-image: none !important;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    html.eink body::after,
+    html.eink .today-hero::before,
+    html.eink .today-hero::after,
+    html.eink .ink-sheet-wrap::before,
+    html.eink .ink-bookear,
+    html.eink .ink-bookear-line { display: none !important; }
+    html.eink .scroll-fade-x {
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+      padding-right: 0;
+    }
+    html.eink .app-header {
+      background: #FFFFFF !important;
+      border-bottom: 1.5px solid #000000 !important;
+    }
+    html.eink .app-nav {
+      background: #FFFFFF !important;
+      border: 1.5px solid #000000 !important;
+    }
+    html.eink .nav-btn { color: #222222; }
+    html.eink .nav-btn.nav-item-active {
+      background: #000000 !important;
+      color: #FFFFFF !important;
+    }
+    html.eink .today-hero,
+    html.eink #quota-card {
+      clip-path: none !important;
+      background: #FFFFFF !important;
+      border: 1.5px solid #000000 !important;
+      border-radius: 10px !important;
+    }
+    html.eink .surf { background: #FFFFFF !important; border-color: #333333 !important; }
+    html.eink .surf-2 { background: #F2F2F2 !important; border: 1px solid #555555; }
+    html.eink .hero-day-rail { border-top: 1px solid #000000; }
+    html.eink .hero-date,
+    html.eink section h1 { font-weight: 700; color: #000000; }
+    html.eink .ink-rule { background: #000000; }
+    html.eink .now-hero-card {
+      border: 1.5px solid #000000 !important;
+      border-radius: 10px !important;
+    }
+    html.eink .now-hero-card::before {
+      width: 5px;
+      background: #000000;
+      border-radius: 0;
+    }
+    html.eink .now-accent-alg::before {
+      width: 5px;
+      background: transparent;
+      border-left: 2px solid #000000;
+      border-right: 2px solid #000000;
+    }
+    html.eink .now-accent-due::before { width: 6px; background: #000000; }
+    html.eink .now-accent-rest::before {
+      width: 3px;
+      background: repeating-linear-gradient(to bottom, #000000 0 4px, transparent 4px 8px);
+    }
+    html.eink .now-accent-class::before { width: 2px; background: #444444; }
+    html.eink .tint-ana { background: #FFFFFF; border: 1.5px solid #000000; border-left-width: 4px; color: #000000; }
+    html.eink .tint-alg { background: #FFFFFF; border: 1.5px double #000000; border-left-width: 4px; color: #000000; }
+    html.eink .tint-due { background: #F2F2F2; border: 2px solid #000000; color: #000000; font-weight: 600; }
+    html.eink .tint-rest { background: #FFFFFF; border: 1px dashed #333333; color: #222222; }
+    html.eink .tint-class { background: #FFFFFF; border: 1px solid #4A4A4A; color: #111111; }
+    html.eink .tint-ok { background: #FFFFFF; border: 1.5px solid #000000; color: #000000; }
+    html.eink .tint-warn,
+    html.eink .tint-danger { background: #F2F2F2; border: 1.5px dashed #000000; color: #000000; }
+    html.eink .tl-badge.tint-ana,
+    html.eink .tl-badge.tint-due,
+    html.eink .tl-badge.tint-danger { background: #000000; color: #FFFFFF; border: 1px solid #000000; }
+    html.eink .tl-card { border-radius: 8px; border: 1.5px solid #333333; }
+    html.eink .tl-card-active { border: 2px solid #000000 !important; border-left-width: 5px !important; }
+    html.eink .tl-rail::before { background: #444444; }
+    html.eink .tl-node { background: #FFFFFF; border: 2px solid #000000; }
+    html.eink .tl-node-active { background: #000000; }
+    html.eink .overdue-block { background: #FFFFFF !important; border: 2px dashed #000000 !important; color: #000000 !important; }
+    html.eink .done-block { opacity: 1 !important; filter: none !important; border-style: dotted !important; border-color: #666666 !important; color: #4A4A4A !important; }
+    html.eink .done-block .txt-main { text-decoration: line-through; color: #4A4A4A !important; }
+    html.eink .hero-ring-track { stroke: #CCCCCC; stroke-dasharray: 3 3; }
+    html.eink .hero-ring-arc { stroke: #000000; stroke-width: 5.5; }
+    html.eink .axis-col-weekend { background: #F5F5F5; }
+    html.eink .week-now-line { border-top: 2px solid #000000; }
+    html.eink .week-now-dot { background: #000000; }
+    html.eink .week-now-label { background: #000000; color: #FFFFFF; border-color: #000000; }
+    html.eink .diet-col .bar { background: #000000; opacity: 1; }
+    html.eink .diet-col.empty .bar { background: #FFFFFF; border: 1.5px dashed #000000; }
+    html.eink .diet-ref { border-top: 1.5px dashed #000000; }
+    html.eink #quota-plans-list .qdot-btn { border: 1.5px solid #000000 !important; }
+    html.eink #quota-plans-list .qdot-btn.text-white { background: #000000 !important; color: #FFFFFF !important; }
+    html.eink .cal-day-btn { border-color: #CCCCCC; }
+    html.eink .cal-day-btn:hover { border-color: #000000 !important; }
+    html.eink .cal-day-btn.day-active { background: #000000 !important; color: #FFFFFF !important; border-color: #000000 !important; }
+    html.eink .text-red-600 { color: #000000 !important; font-weight: 600; }
+    html.eink .bg-teal-600 { background-color: #000000 !important; }
+    html.eink .bg-stone-400 { background-color: #555555 !important; }
+    html.eink .day-live { background: #F2F2F2; border: 1.5px solid #000000; color: #000000; }
+    html.eink .day-active { background: #000000; color: #FFFFFF; }
+    html.eink .theme-seg-group { border-color: #000000; }
+    html.eink .theme-seg-btn.theme-seg-active { background: #000000; color: #FFFFFF; }
+  </style>
+  <meta id="meta-theme-color" name="theme-color" content="#F4F0E6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="日迹">
@@ -1564,6 +1761,17 @@
       </div>
       <div class="space-y-3 text-xs txt-soft">
         <div class="p-3.5 rounded-xl surf-2 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-medium txt-main">界面外观</span>
+            <div id="theme-seg-group" class="theme-seg-group" role="group" aria-label="界面外观切换">
+              <button type="button" data-theme-pick="paper" class="theme-seg-btn theme-seg-active">宣纸</button>
+              <button type="button" data-theme-pick="dark" class="theme-seg-btn">夜砚</button>
+              <button type="button" data-theme-pick="eink" class="theme-seg-btn">墨水屏</button>
+            </div>
+          </div>
+          <p class="leading-relaxed">宣纸与夜砚适合手机和电脑；墨水屏模式启用纯黑白高对比、去动画与去阴影，适合电纸书阅读。</p>
+        </div>
+        <div class="p-3.5 rounded-xl surf-2 space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-medium txt-main">日历与小米手环提醒</span>
             <div class="flex items-center gap-1.5"><button type="button" id="btn-native-notify" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">安卓提醒</button><button type="button" id="btn-export-ics" class="px-3 py-1 rounded-full text-xs whitespace-nowrap" style="background:var(--ink);color:var(--bg)">导出 .ics</button></div>
@@ -2315,6 +2523,7 @@
           isDemoData: true,
           demoFocusCleared: false,
           followToday: true,
+          theme: 'paper',
           dark: false,
           weekIdx: nc.weekIdx,
           dayIdx: nc.dayIdx,
@@ -2599,6 +2808,9 @@
         if (!isRecord(raw)) return def;
         var merged = Object.assign({}, def, raw);
         merged.schemaVersion = SCHEMA_VERSION;
+        var validTheme = raw.theme === 'paper' || raw.theme === 'dark' || raw.theme === 'eink';
+        merged.theme = validTheme ? raw.theme : (raw.dark === true ? 'dark' : 'paper');
+        merged.dark = merged.theme === 'dark';
         merged.isDemoData = raw.isDemoData === true;
         merged.demoFocusCleared = raw.demoFocusCleared === true;
         merged.semesters = cleanObjectArray(merged.semesters);
@@ -2777,15 +2989,44 @@
         renderAll();
       }
 
+      var THEME_META_COLOR = { paper: '#F4F0E6', dark: '#12141A', eink: '#FFFFFF' };
+      var THEME_LABELS = { paper: '暖宣纸', dark: '夜砚墨', eink: '墨水屏' };
+      var THEME_ICONS = {
+        paper: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+        dark: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        eink: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+      };
+      function normalizeThemeName(t, fallbackDark) {
+        if (t === 'paper' || t === 'dark' || t === 'eink') return t;
+        return fallbackDark ? 'dark' : 'paper';
+      }
+      function syncThemeBtns() {
+        var cur = normalizeThemeName(state.theme, state.dark);
+        document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+          b.classList.toggle('theme-seg-active', b.getAttribute('data-theme-pick') === cur);
+        });
+        var tb = document.getElementById('btn-toggle-theme');
+        if (tb) {
+          var lbl = THEME_LABELS[cur] || '暖宣纸';
+          tb.setAttribute('title', '外观：' + lbl + '（点此切换）');
+          tb.setAttribute('aria-label', '外观：' + lbl);
+          tb.innerHTML = THEME_ICONS[cur] || THEME_ICONS.paper;
+        }
+      }
       function applyTheme() {
-        var isDark = !!state.dark;
-        document.documentElement.classList.toggle('dark', isDark);
+        var t = normalizeThemeName(state.theme, state.dark);
+        state.theme = t;
+        state.dark = (t === 'dark');
+        var root = document.documentElement;
+        root.classList.toggle('theme-paper', t === 'paper');
+        root.classList.toggle('dark', t === 'dark');
+        root.classList.toggle('eink', t === 'eink');
         var tc = document.getElementById('meta-theme-color');
-        // 纸墨皮肤会改 --bg，顶栏颜色跟着实际底色走，避免浏览器上下两条色带
         var bg = '';
-        try { bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); } catch (e) {}
-        if (tc) tc.setAttribute('content', bg || (isDark ? '#12141A' : '#F6F3EC'));
-        try { window.localStorage.setItem('wb_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        try { bg = getComputedStyle(root).getPropertyValue('--bg').trim(); } catch (e) {}
+        if (tc) tc.setAttribute('content', bg || THEME_META_COLOR[t] || '#F4F0E6');
+        try { window.localStorage.setItem('wb_theme', t === 'paper' ? 'light' : t); } catch (e) {}
+        syncThemeBtns();
       }
       applyTheme();
       if (window.Capacitor) document.documentElement.classList.add('native-app');
@@ -3917,6 +4158,7 @@
         var code = err && err.code;
         if (err && err.message === 'NO_WEB_CRYPTO') return '当前环境不支持加密';
         if (code === 'AUTH') return '令牌无效或权限不足（需 Contents 读写）';
+        if (code === 'NOT_FOUND') return '找不到仓库或令牌未授权该仓库（请核对仓库名、分支 main 与权限）';
         if (code === 'RATE_LIMIT') return 'GitHub 接口限流，请稍后再试';
         if (code === 'TIMEOUT') return '网络超时，请检查代理或网络后重试';
         if (code === 'TOO_LARGE') return '数据已超过 GitHub 单文件 1MB 限制';
@@ -6843,7 +7085,24 @@
         restoreState(raw, '已撤销');
       });
 
-      document.getElementById('btn-toggle-theme').addEventListener('click', function () { state.dark = !state.dark; applyTheme(); save(); });
+      function setAppTheme(nextTheme, silent) {
+        var t = normalizeThemeName(nextTheme, false);
+        state.theme = t;
+        state.dark = (t === 'dark');
+        applyTheme();
+        save();
+        if (!silent) toast('外观已切至「' + (THEME_LABELS[t] || t) + '」');
+      }
+      document.getElementById('btn-toggle-theme').addEventListener('click', function () {
+        var cur = normalizeThemeName(state.theme, state.dark);
+        var next = cur === 'paper' ? 'dark' : (cur === 'dark' ? 'eink' : 'paper');
+        setAppTheme(next, false);
+      });
+      document.querySelectorAll('[data-theme-pick]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setAppTheme(this.getAttribute('data-theme-pick'), false);
+        });
+      });
       document.getElementById('btn-toggle-10d').addEventListener('click', function () { state.show10d = !state.show10d; save(); renderSleepDetail(); });
       document.getElementById('btn-open-search').addEventListener('click', function () { openOverlay('search-modal'); renderSearch(''); document.getElementById('global-search-input').focus(); });
       document.getElementById('btn-close-search').addEventListener('click', closeSearchModal);
@@ -7525,7 +7784,7 @@
         if (b) b.addEventListener('click', function () { dietMealSel = m.k; syncDietMealBtns(); });
       });
 
-      document.getElementById('btn-open-settings').addEventListener('click', function () { openOverlay('settings-modal'); refreshBackupReminder(); syncStrongNotifyBtn(); syncRingtoneBtn(); syncNotifyStatus(); refreshSyncUi(); });
+      document.getElementById('btn-open-settings').addEventListener('click', function () { openOverlay('settings-modal'); refreshBackupReminder(); syncThemeBtns(); syncStrongNotifyBtn(); syncRingtoneBtn(); syncNotifyStatus(); refreshSyncUi(); });
 
       document.getElementById('btn-new-goal').addEventListener('click', function () { openGoalDialog(null); });
       document.getElementById('today-goal-strip').addEventListener('click', function () {

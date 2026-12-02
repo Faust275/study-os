@@ -2,7 +2,7 @@
 
 面向单个学期的「课表 + 学习闭环」个人应用：把每天要上的课、要交的作业、专注时长、成绩构成、睡眠与步数、饮食与账目收在一个入口里。同一份代码既是可离线安装的 **PWA**，也是带原生能力的 **Android APK**（Capacitor 壳，包名 `com.faust275.studyos`）。
 
-当前版本 **1.1.0**，面向 2026 冬学期（15 周）自用；不是多用户产品，没有账号体系。数据默认只存本机，可选开启端到端加密的云同步（GitHub 私有仓库，配对码派生密钥）。
+当前版本 **1.2.0**，面向 2026 冬学期（15 周）自用；不是多用户产品，没有账号体系。数据默认只存本机，可选开启端到端加密的云同步（GitHub 私有仓库，配对码派生密钥）。
 
 ## 项目背景
 
@@ -41,7 +41,7 @@ study-os/
 ├── index.html              单页应用：视图 + 业务逻辑（无构建步骤）
 ├── sync-core.js            云同步内核：配对码派生密钥、AES-GCM、Contents API 传输
 ├── app.css                 离线样式，check:classes 保证类名不悬空
-├── sw.js                   Service Worker，缓存版本 study-os-v35
+├── sw.js                   Service Worker，缓存版本 study-os-v36
 ├── manifest.json           PWA 清单
 ├── tools/check-classes.mjs CSS 类名门禁（CI 必跑）
 ├── tools/verify-web.mjs    Web 行为回归测试（固定时钟，CI 必跑）
@@ -109,7 +109,7 @@ keytool -genkeypair -v \
 
 4. 从 debug 包切到签名包只需一次：旧包「设置 → 导出备份」→ 卸载 → 安装签名包 → 导入备份。之后同签名的新包可直接覆盖升级。
 
-**versionCode 规则**：由 `package.json` 版本推导（`1.1.0 → 10100`）；CI 取 `max(推导值, 10000 + run_number)`，保证递增。手工构建被提示版本过低时，用 `APP_VERSION_CODE` 覆盖。
+**versionCode 规则**：由 `package.json` 版本推导（`1.2.0 → 10200`）；CI 取 `max(推导值, 10000 + run_number)`，保证递增。手工构建被提示版本过低时，用 `APP_VERSION_CODE` 覆盖。
 
 ## 已知限制
 
@@ -127,6 +127,12 @@ keytool -genkeypair -v \
 - 构建门禁：`tools/check-classes.mjs`、`tools/verify-web.mjs`、`tools/verify-sync.mjs`、`tools/verify-sync-gh.mjs`、`.github/workflows/build-apk.yml`。
 
 ## 更新记录
+
+### v1.2.0
+- 三态外观切换：支持「宣纸」（默认）/「夜砚」（深色）/「墨水屏（E-Ink）」三套主题。顶栏切换按 宣纸 → 夜砚 → 墨水屏 循环，设置页顶部提供三段直选开关。
+- 墨水屏专属模式（`html.eink`）：纯白底高对比黑字、关闭所有动画/过渡/阴影/毛玻璃/噪点与错位底纸、显式描边次要按钮与已完成删除线；用实线/双线/粗框/虚线与反白徽章替代彩色编码，适配 16 级灰阶与电纸书刷新特性。
+- 水墨纸墨统一与隔离：浅色基底令牌收口为 `#F4F0E6`，纸墨皮肤改由 `html.theme-paper` 隔离，深色夜砚墨补充低眩光暗朱砂小印与完成印章。
+- 云同步报错细化：`NOT_FOUND`（404）明确提示核对仓库名、分支 `main` 与令牌授权；缓存版本 v36。
 
 ### v1.1.0
 - 云同步（可选）：设置页填入自建 GitHub 私有仓库与细粒度令牌后，两台设备输入同一配对码即可同步；数据先在本机用配对码派生的 AES-GCM 密钥加密，仓库只存密文。
