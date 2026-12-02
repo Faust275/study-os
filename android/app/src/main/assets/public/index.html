@@ -1615,9 +1615,60 @@
             <button type="button" id="btn-backup-remind" class="px-2.5 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">立即导出</button>
           </div>
         </div>
+        <div class="p-3.5 rounded-xl surf-2 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-medium txt-main">云同步（端到端加密）</span>
+            <span id="sync-badge" class="text-[10px] txt-faint">未开启</span>
+          </div>
+          <p id="sync-status-line" class="leading-relaxed">先在 GitHub 建一个私有仓库，填入仓库与令牌；两台设备输入同一配对码即可自动同步，数据先在本机加密再上传。</p>
+          <div id="sync-setup-edit" class="space-y-1.5">
+            <input id="sync-gh-repo" type="text" autocomplete="off" spellcheck="false" placeholder="仓库：用户名/仓库名" class="w-full surf border rounded-lg px-2.5 py-1.5 txt-main text-xs" style="border-color:var(--line)">
+            <div class="flex items-center gap-1.5">
+              <input id="sync-gh-token" type="password" autocomplete="off" spellcheck="false" placeholder="细粒度令牌（Contents 读写）" class="flex-1 min-w-0 surf border rounded-lg px-2.5 py-1.5 txt-main text-xs" style="border-color:var(--line)">
+              <button type="button" id="btn-sync-gh-save" class="px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">保存</button>
+            </div>
+            <p class="text-[10px] leading-relaxed txt-faint">GitHub → Settings → Developer settings → Fine-grained tokens：只选该私有仓库，权限仅 Contents: Read and write。令牌只存在本机，可随时吊销。</p>
+          </div>
+          <div id="sync-gh-saved" class="hidden flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-xs txt-soft">仓库：<span id="sync-gh-repo-label" class="txt-main"></span> · 令牌已保存</span>
+            <button type="button" id="btn-sync-gh-edit" class="px-2.5 py-1 rounded-full surf border txt-soft text-xs whitespace-nowrap">更换</button>
+          </div>
+          <div id="sync-off-actions" class="hidden flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-sync-create" class="px-3 py-1 rounded-full text-xs whitespace-nowrap" style="background:var(--ink);color:var(--bg)">开启云同步</button>
+            <button type="button" id="btn-sync-join" class="px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">输入配对码</button>
+          </div>
+          <div id="sync-join-box" class="hidden flex items-center gap-1.5">
+            <input id="sync-code-input" type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-…（32 位）" class="flex-1 min-w-0 surf border rounded-lg px-2.5 py-1.5 txt-main text-xs" style="border-color:var(--line)">
+            <button type="button" id="btn-sync-connect" class="px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">连接</button>
+          </div>
+          <div id="sync-on-actions" class="hidden flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-sync-now" class="px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">立即同步</button>
+            <button type="button" id="btn-sync-copy" class="px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">复制配对码</button>
+            <button type="button" id="btn-sync-off" class="px-2.5 py-1 rounded-full surf border txt-soft text-xs whitespace-nowrap">关闭</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-sync-pair-export" class="hidden px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">导出配对文件</button>
+            <label id="sync-pair-token-label" class="hidden flex items-center gap-1 text-[10px] txt-faint"><input id="sync-pair-with-token" type="checkbox" style="accent-color:var(--ink)"> 含令牌</label>
+            <button type="button" id="btn-sync-pair-import" class="hidden px-3 py-1 rounded-full surf border txt-main text-xs whitespace-nowrap">导入配对文件</button>
+            <input id="sync-pair-file" type="file" accept=".json,application/json" class="hidden">
+          </div>
+          <p id="sync-pair-hint" class="hidden text-[10px] leading-relaxed txt-faint">配对文件含配对码（相当于解密密钥），请勿公开发送；默认不含令牌，导入后每台设备仍需填一次令牌。</p>
+        </div>
         <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t" style="border-color:var(--line)">
           <button type="button" id="btn-clear-demo" class="text-red-600 dark:text-red-400 underline text-xs">清空示例数据（保留课表）</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sync-conflict-modal" class="modal-mask hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="surf sheet-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border p-6 space-y-3">
+      <h2 class="text-sm font-semibold txt-main">云端与本机都有新改动</h2>
+      <p id="sync-conflict-desc" class="text-xs leading-relaxed txt-soft">已自动保留云端副本，请选择保留哪一边继续同步。</p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" id="btn-sync-keep-cloud" class="w-full px-4 py-2 rounded-full text-xs" style="background:var(--ink);color:var(--bg)">用云端覆盖本机</button>
+        <button type="button" id="btn-sync-keep-local" class="w-full px-4 py-2 rounded-full surf border txt-main text-xs">用本机覆盖云端</button>
+        <button type="button" id="btn-sync-later" class="w-full px-4 py-2 rounded-full text-xs txt-faint">稍后再说</button>
       </div>
     </div>
   </div>
@@ -1882,6 +1933,7 @@
 })(window);
 
   </script>
+  <script src="./sync-core.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1890,6 +1942,9 @@
       var KEY = 'study_os_state';
       var SCHEMA_VERSION = 2;
       var LAUNCH_ISO = '2026-11-28';
+      // 云同步存储：GitHub 私有仓库（配对码派生密钥端到端加密）；令牌只存本机
+      var SYNC_META_KEY = 'study_os_sync_v1';
+      var SYNC_GH_KEY = 'study_os_sync_gh';
 
       function pad2(n) { return (n < 10 ? '0' : '') + n; }
       function fmtIso(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
@@ -3154,6 +3209,7 @@
         Persist.scheduleWrite(jsonStr);
         pushAndroidWidgetSnapshot();
         maybeAutoRescheduleNotify();
+        if (typeof scheduleCloudSync === 'function') scheduleCloudSync();
       }
 
       var undoSnapshot = null;
@@ -3805,6 +3861,425 @@
         if (msg) toast(msg);
         return true;
       }
+
+      /* 云同步：整份 state 用配对码派生的 AES-GCM 密钥加密后上传；服务端只存密文与 rev。 */
+      var syncInFlight = false;
+      var syncTimer = null;
+      var syncApplying = false;
+      var syncPendingConflict = null;
+      var syncLastError = '';
+      var syncGhEditMode = false;
+      var pendingPairCode = '';
+
+      function readSyncMeta() {
+        try {
+          var raw = window.localStorage.getItem(SYNC_META_KEY);
+          if (!raw) return null;
+          var m = JSON.parse(raw);
+          if (!isRecord(m) || !m.id || !m.code) return null;
+          return m;
+        } catch (e) { return null; }
+      }
+      function writeSyncMeta(meta) {
+        try {
+          if (!meta) window.localStorage.removeItem(SYNC_META_KEY);
+          else window.localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+        } catch (e) {}
+      }
+      function readGhConfig() {
+        try {
+          var raw = window.localStorage.getItem(SYNC_GH_KEY);
+          if (!raw) return null;
+          var c = JSON.parse(raw);
+          if (!isRecord(c) || !c.owner || !c.repo || !c.token) return null;
+          return c;
+        } catch (e) { return null; }
+      }
+      function writeGhConfig(cfg) {
+        try {
+          if (!cfg) window.localStorage.removeItem(SYNC_GH_KEY);
+          else window.localStorage.setItem(SYNC_GH_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+      function ghTransport() {
+        var cfg = readGhConfig();
+        var core = syncCore();
+        if (!cfg || !core || !core.createGitHubTransport) return null;
+        try {
+          return core.createGitHubTransport({ owner: cfg.owner, repo: cfg.repo, token: cfg.token, branch: cfg.branch || 'main' });
+        } catch (e) { return null; }
+      }
+      function ghRepoLabel() {
+        var cfg = readGhConfig();
+        return cfg ? (cfg.owner + '/' + cfg.repo) : '';
+      }
+      function syncErrorText(err) {
+        var code = err && err.code;
+        if (err && err.message === 'NO_WEB_CRYPTO') return '当前环境不支持加密';
+        if (code === 'AUTH') return '令牌无效或权限不足（需 Contents 读写）';
+        if (code === 'RATE_LIMIT') return 'GitHub 接口限流，请稍后再试';
+        if (code === 'TIMEOUT') return '网络超时，请检查代理或网络后重试';
+        if (code === 'TOO_LARGE') return '数据已超过 GitHub 单文件 1MB 限制';
+        if (code === 'BAD_RECORD') return '云端数据损坏';
+        return '同步失败，稍后自动重试';
+      }
+      function syncCore() { return window.StudyOSSyncCore || null; }
+      function makeDeviceId() {
+        try {
+          var b = new Uint8Array(6);
+          window.crypto.getRandomValues(b);
+          var s = '';
+          for (var i = 0; i < b.length; i++) s += ('0' + b[i].toString(16)).slice(-2);
+          return s;
+        } catch (e) { return 'd' + Date.now(); }
+      }
+      function syncKeys() {
+        var m = readSyncMeta();
+        var core = syncCore();
+        if (!m || !core) return Promise.reject(new Error('SYNC_OFF'));
+        return core.derive(m.code).then(function (k) {
+          if (k.id !== m.id) throw new Error('SYNC_ID_MISMATCH');
+          return k;
+        });
+      }
+      function syncTimeText(ts) {
+        if (!ts) return '尚未同步';
+        var mins = Math.floor((Date.now() - ts) / 60000);
+        if (mins <= 0) return '刚刚同步';
+        if (mins < 60) return mins + ' 分钟前同步';
+        var hours = Math.floor(mins / 60);
+        if (hours < 24) return hours + ' 小时前同步';
+        return Math.floor(hours / 24) + ' 天前同步';
+      }
+      function refreshSyncUi() {
+        var meta = readSyncMeta();
+        var badge = document.getElementById('sync-badge');
+        var line = document.getElementById('sync-status-line');
+        if (!badge || !line) return;
+        var offBox = document.getElementById('sync-off-actions');
+        var onBox = document.getElementById('sync-on-actions');
+        var joinBox = document.getElementById('sync-join-box');
+        var setupEdit = document.getElementById('sync-setup-edit');
+        var setupSaved = document.getElementById('sync-gh-saved');
+        var repoLabel = document.getElementById('sync-gh-repo-label');
+        var cfg = readGhConfig();
+        var editing = !cfg || syncGhEditMode;
+        var pairExport = document.getElementById('btn-sync-pair-export');
+        var pairTokenLabel = document.getElementById('sync-pair-token-label');
+        var pairImport = document.getElementById('btn-sync-pair-import');
+        var pairHint = document.getElementById('sync-pair-hint');
+        if (pairExport) pairExport.classList.toggle('hidden', !meta);
+        if (pairTokenLabel) pairTokenLabel.classList.toggle('hidden', !meta);
+        if (pairImport) pairImport.classList.toggle('hidden', !!meta);
+        if (pairHint) pairHint.classList.toggle('hidden', !cfg);
+        if (setupEdit) setupEdit.classList.toggle('hidden', !editing);
+        if (setupSaved) setupSaved.classList.toggle('hidden', editing);
+        if (repoLabel) repoLabel.textContent = cfg ? (cfg.owner + '/' + cfg.repo) : '';
+        if (setupEdit && cfg && syncGhEditMode) {
+          var repoInput = document.getElementById('sync-gh-repo');
+          if (repoInput && !repoInput.value) repoInput.value = cfg.owner + '/' + cfg.repo;
+        }
+        if (!meta) {
+          badge.textContent = '未开启';
+          line.textContent = !cfg
+            ? '先在 GitHub 建一个私有仓库，填入仓库与令牌；数据只在本机加密后上传。'
+            : '点「开启云同步」生成配对码，或输入另一台设备的配对码。';
+          if (offBox) offBox.classList.toggle('hidden', editing);
+          if (joinBox && editing) joinBox.classList.add('hidden');
+          if (onBox) onBox.classList.add('hidden');
+          return;
+        }
+        badge.textContent = syncPendingConflict ? '待处理' : (syncInFlight ? '同步中' : (syncLastError ? '同步异常' : '已开启'));
+        line.textContent = syncPendingConflict
+          ? '云端与本机都有新改动，点「立即同步」选择保留哪边。'
+          : (syncLastError || ((ghRepoLabel() ? ghRepoLabel() + ' · ' : '') + syncTimeText(Number(meta.lastSyncAt)) + ' · 改动后自动上传'));
+        if (offBox) offBox.classList.add('hidden');
+        if (joinBox) joinBox.classList.add('hidden');
+        if (onBox) onBox.classList.remove('hidden');
+      }
+      function scheduleCloudSync() {
+        if (!syncCore() || !readSyncMeta() || syncApplying || syncPendingConflict) return;
+        if (syncTimer) clearTimeout(syncTimer);
+        var wait = 5000;
+        var m = readSyncMeta();
+        if (m && Number(m.lastSyncAt)) wait = Math.max(wait, 15000 - (Date.now() - Number(m.lastSyncAt)));
+        syncTimer = setTimeout(function () { syncTimer = null; cloudSyncNow(false); }, wait);
+      }
+      function cloudSyncNow(manual) {
+        var meta = readSyncMeta();
+        var core = syncCore();
+        var gh = ghTransport();
+        if (!meta || !core) { if (manual) toast('未开启云同步'); return Promise.resolve(false); }
+        if (!gh) { if (manual) toast('请先保存 GitHub 仓库与令牌'); return Promise.resolve(false); }
+        if (!navigator.onLine) { if (manual) toast('当前处于离线状态'); return Promise.resolve(false); }
+        if (syncPendingConflict) {
+          if (manual) openOverlay('sync-conflict-modal');
+          return Promise.resolve(false);
+        }
+        if (syncInFlight) { if (manual) toast('正在同步，请稍候'); return Promise.resolve(false); }
+        if (running || Number(state.timerStartedAt)) { if (manual) toast('专注计时中，结束后再同步'); return Promise.resolve(false); }
+        if (!manual && document.visibilityState === 'hidden') return Promise.resolve(false);
+        syncInFlight = true;
+        syncLastError = '';
+        refreshSyncUi();
+        return syncKeys().then(function (k) {
+          return gh.read('sync/' + meta.id + '.json').then(function (cloud) {
+            if (!cloud || !cloud.record || !cloud.record.cipher) {
+              if (state.isDemoData) {
+                if (manual) toast('当前是示例数据，请先清空示例数据再同步');
+                return false;
+              }
+              return pushCloudState(meta, k, 0, null);
+            }
+            return core.decryptText(k.key, cloud.record.cipher).then(function (text) {
+              var cloudState;
+              try { cloudState = JSON.parse(text); } catch (e) { throw new Error('云端数据无法解析'); }
+              var rev = Number(cloud.record.rev) || 0;
+              var action = core.classify(meta, Number(state._savedAt) || 0, cloud.sha);
+              if (state.isDemoData) action = 'pull';
+              if (action === 'pull') return applyCloudState(meta, cloudState, rev, cloud.sha);
+              if (action === 'push') return pushCloudState(meta, k, rev, cloud.sha);
+              if (action === 'conflict') return showSyncConflict(meta, k, cloudState, rev, cloud.sha);
+              touchSyncMeta(meta, rev, cloud.sha);
+              return true;
+            });
+          });
+        }).catch(function (err) {
+          syncLastError = syncErrorText(err);
+          if (manual) toast(syncLastError);
+          return false;
+        }).then(function (ok) {
+          syncInFlight = false;
+          refreshSyncUi();
+          return !!ok;
+        });
+      }
+      function touchSyncMeta(meta, rev, sha) {
+        var m = readSyncMeta() || meta;
+        if (rev) m.rev = rev;
+        if (sha !== undefined) m.lastSyncedSha = sha || '';
+        m.lastSyncAt = Date.now();
+        m.lastSyncedSavedAt = Number(state._savedAt) || 0;
+        writeSyncMeta(m);
+      }
+      function pushCloudState(meta, k, rev, baseSha) {
+        var localSavedAt = Number(state._savedAt) || 0;
+        var gh = ghTransport();
+        if (!gh) return Promise.reject(new Error('NO_GH'));
+        var record = { v: 1, rev: (Number(rev) || 0) + 1, updatedAt: Date.now(), deviceId: meta.deviceId || '', cipher: '' };
+        return syncCore().encryptText(k.key, JSON.stringify(state)).then(function (cipher) {
+          record.cipher = cipher;
+          return gh.write('sync/' + meta.id + '.json', record, baseSha || null);
+        }).then(function (writtenSha) {
+          var m = readSyncMeta() || meta;
+          m.rev = record.rev;
+          m.lastSyncedSha = writtenSha || '';
+          m.lastSyncAt = Date.now();
+          m.lastSyncedSavedAt = localSavedAt;
+          writeSyncMeta(m);
+          return true;
+        }).catch(function (err) {
+          if (err && err.code === 'CONFLICT') return fetchCloudAndResolve(meta, k);
+          throw err;
+        });
+      }
+      function fetchCloudAndResolve(meta, k) {
+        var gh = ghTransport();
+        if (!gh) return Promise.reject(new Error('NO_GH'));
+        return gh.read('sync/' + meta.id + '.json').then(function (cloud) {
+          if (!cloud || !cloud.record || !cloud.record.cipher) return true;
+          return syncCore().decryptText(k.key, cloud.record.cipher).then(function (text) {
+            return showSyncConflict(meta, k, JSON.parse(text), Number(cloud.record.rev) || 0, cloud.sha);
+          });
+        });
+      }
+      function showSyncConflict(meta, k, cloudState, rev, sha) {
+        var action = syncCore().classify(meta, Number(state._savedAt) || 0, sha);
+        if (action === 'pull') return applyCloudState(meta, cloudState, rev, sha);
+        if (action === 'push') return pushCloudState(meta, k, rev, sha);
+        syncPendingConflict = { cloud: cloudState, rev: rev, sha: sha || null, key: k.key };
+        try { window.localStorage.setItem('study_os_sync_conflict', JSON.stringify(cloudState)); } catch (e) {}
+        openOverlay('sync-conflict-modal');
+        return true;
+      }
+      function applyCloudState(meta, cloudState, rev, sha) {
+        if (!isRecord(cloudState)) throw new Error('云端数据无效');
+        syncApplying = true;
+        var prev = state;
+        try {
+          state = migrateState(cloudState);
+          var nc = computeNowContext();
+          if (!nc.preLaunch && state.followToday !== false) {
+            state.uiIso = nc.todayIso;
+            state.weekIdx = nc.weekIdx;
+            state.dayIdx = nc.dayIdx;
+          }
+          applyTheme();
+          resetTimerRuntime();
+          renderAll();
+          save();
+        } catch (e) {
+          syncApplying = false;
+          state = prev;
+          try { applyTheme(); renderAll(); } catch (e2) {}
+          throw e;
+        }
+        syncApplying = false;
+        touchSyncMeta(meta, rev || 0, sha || '');
+        toast('已从云端同步');
+        return true;
+      }
+      function resolveSyncConflict(useCloud) {
+        var pending = syncPendingConflict;
+        var meta = readSyncMeta();
+        syncPendingConflict = null;
+        closeOverlay('sync-conflict-modal');
+        if (!pending || !meta) { refreshSyncUi(); return; }
+        syncInFlight = true;
+        refreshSyncUi();
+        var task;
+        try {
+          task = useCloud
+            ? applyCloudState(meta, pending.cloud, pending.rev, pending.sha)
+            : pushCloudState(meta, { key: pending.key }, pending.rev, pending.sha);
+        } catch (e) { task = Promise.reject(e); }
+        Promise.resolve(task).catch(function () {
+          syncLastError = '冲突处理失败，稍后重试';
+        }).then(function () {
+          try { window.localStorage.removeItem('study_os_sync_conflict'); } catch (e) {}
+          syncInFlight = false;
+          refreshSyncUi();
+        });
+      }
+      function saveGhConfigFromUi() {
+        var repoEl = document.getElementById('sync-gh-repo');
+        var tokenEl = document.getElementById('sync-gh-token');
+        var rawRepo = repoEl ? String(repoEl.value || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '') : '';
+        var parts = rawRepo.split('/');
+        if (parts.length !== 2 || !/^[A-Za-z0-9_.-]+$/.test(parts[0]) || !/^[A-Za-z0-9_.-]+$/.test(parts[1])) {
+          toast('仓库格式应为 用户名/仓库名');
+          return;
+        }
+        var token = tokenEl ? String(tokenEl.value || '').trim() : '';
+        var prev = readGhConfig();
+        if (!token && prev && prev.owner === parts[0] && prev.repo === parts[1]) token = prev.token;
+        if (!/^[A-Za-z0-9_]+$/.test(token) || token.length < 20) { toast('请填入有效的 GitHub 令牌'); return; }
+        writeGhConfig({ v: 1, owner: parts[0], repo: parts[1], token: token, branch: 'main' });
+        if (tokenEl) tokenEl.value = '';
+        syncGhEditMode = false;
+        syncLastError = '';
+        toast('仓库已保存');
+        refreshSyncUi();
+        if (pendingPairCode && !readSyncMeta()) {
+          var pc = pendingPairCode;
+          pendingPairCode = '';
+          enableCloudSync(pc, false);
+          return;
+        }
+        if (readSyncMeta()) cloudSyncNow(true);
+      }
+      function exportPairFile() {
+        var cfg = readGhConfig();
+        var meta = readSyncMeta();
+        if (!cfg || !meta) { toast('请先开启云同步'); return; }
+        var box = document.getElementById('sync-pair-with-token');
+        var withToken = !!(box && box.checked);
+        if (withToken && window.confirm && !window.confirm('配对文件将包含 GitHub 令牌。文件被转发或截图，等于把私有仓库交给对方。仍要导出吗？')) return;
+        var payload = { app: 'studyos-pair', v: 1, repo: cfg.owner + '/' + cfg.repo, code: meta.code, deviceName: String(meta.deviceId || '').slice(0, 8) };
+        if (withToken) payload.token = cfg.token;
+        var fname = 'studyos-pair-' + computeNowContext().todayIso + '.json';
+        var text = JSON.stringify(payload, null, 2);
+        var be = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BackupExport;
+        if (be && typeof be.saveToDownloads === 'function') {
+          Promise.resolve(be.saveToDownloads({ content: text, name: fname }))
+            .then(function () { toast('配对文件已导出到 Downloads/StudyOS/' + fname); })
+            .catch(function () { toast('导出失败，请检查存储权限'); });
+          return;
+        }
+        var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast('已下载配对文件 ' + fname);
+      }
+      function importPairFile(file) {
+        if (!file) return;
+        if (readSyncMeta()) { toast('已开启同步，请先关闭再导入配对文件'); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var data;
+          try { data = JSON.parse(String(reader.result || '')); } catch (e) { toast('配对文件不是有效 JSON'); return; }
+          if (!isRecord(data) || data.app !== 'studyos-pair' || Number(data.v) !== 1) { toast('不是 StudyOS 配对文件'); return; }
+          var repoRaw = String(data.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '');
+          var parts = repoRaw.split('/');
+          if (parts.length !== 2 || !/^[A-Za-z0-9_.-]+$/.test(parts[0]) || !/^[A-Za-z0-9_.-]+$/.test(parts[1])) { toast('配对文件里的仓库格式无效'); return; }
+          var core = syncCore();
+          var code = core ? core.normalizeCode(data.code) : '';
+          if (!code) { toast('配对文件里的配对码无效'); return; }
+          var token = String(data.token || '').trim();
+          if (token && (!/^[A-Za-z0-9_]+$/.test(token) || token.length < 20)) { toast('配对文件里的令牌格式无效'); return; }
+          var prev = readGhConfig();
+          if (!token && prev && prev.owner === parts[0] && prev.repo === parts[1]) token = prev.token;
+          if (token) {
+            writeGhConfig({ v: 1, owner: parts[0], repo: parts[1], token: token, branch: 'main' });
+            syncGhEditMode = false;
+            pendingPairCode = '';
+            toast('配对文件已导入，正在连接');
+            enableCloudSync(code, false);
+            return;
+          }
+          pendingPairCode = code;
+          syncGhEditMode = true;
+          var repoEl = document.getElementById('sync-gh-repo');
+          if (repoEl) repoEl.value = parts[0] + '/' + parts[1];
+          var joinInput = document.getElementById('sync-code-input');
+          if (joinInput) joinInput.value = core.formatCode(code);
+          refreshSyncUi();
+          var joinBox = document.getElementById('sync-join-box');
+          if (joinBox) joinBox.classList.remove('hidden');
+          toast('已导入仓库与配对码，请填入令牌并保存');
+        };
+        reader.onerror = function () { toast('读取配对文件失败'); };
+        reader.readAsText(file);
+      }
+      function enableCloudSync(code, isNew) {
+        var core = syncCore();
+        if (!core) { toast('同步内核未加载'); return; }
+        if (!ghTransport()) { toast('请先保存 GitHub 仓库与令牌'); return; }
+        var normalized = core.normalizeCode(code);
+        if (!normalized) { toast('配对码无效，应为 32 位十六进制字符'); return; }
+        core.derive(normalized).then(function (k) {
+          writeSyncMeta({
+            v: 1,
+            code: normalized,
+            id: k.id,
+            rev: 0,
+            deviceId: makeDeviceId(),
+            lastSyncedSavedAt: 0,
+            lastSyncedSha: '',
+            lastSyncAt: 0
+          });
+          syncPendingConflict = null;
+          syncLastError = '';
+          refreshSyncUi();
+          toast(isNew ? '已开启云同步；复制配对码到另一台设备连接' : '已连接，正在比对云端数据');
+          cloudSyncNow(true);
+        }).catch(function () { toast('配对码无效或本机不支持加密'); });
+      }
+      function disableCloudSync() {
+        writeSyncMeta(null);
+        syncPendingConflict = null;
+        syncLastError = '';
+        try { window.localStorage.removeItem('study_os_sync_conflict'); } catch (e) {}
+        refreshSyncUi();
+        toast('已关闭云同步，本机数据保留');
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { refreshSyncUi(); cloudSyncNow(false); }
+      });
+      window.addEventListener('online', function () { cloudSyncNow(false); });
+      setTimeout(function () { refreshSyncUi(); cloudSyncNow(false); }, 2500);
 
       function switchTab(tab, silent) {
         state.tab = tab;
@@ -5519,9 +5994,9 @@
         document.getElementById('goal-title').focus();
       }
 
-      var OVERLAY_FALLBACK_IDS = ['search-modal', 'goal-modal', 'focus-modal', 'settings-modal', 'quick-add-box'];
+      var OVERLAY_FALLBACK_IDS = ['search-modal', 'goal-modal', 'focus-modal', 'settings-modal', 'sync-conflict-modal', 'quick-add-box'];
       // 3B 若新增可与其它弹层叠加的悬浮 sheet/modal 且走 openOverlay()，须同步登记在此
-      var MODAL_OVERLAY_IDS = { 'search-modal': 1, 'goal-modal': 1, 'focus-modal': 1, 'settings-modal': 1 };
+      var MODAL_OVERLAY_IDS = { 'search-modal': 1, 'goal-modal': 1, 'focus-modal': 1, 'settings-modal': 1, 'sync-conflict-modal': 1 };
       var overlayStack = [];
       var webOverlayPushed = false;
       var ignoringOverlayPop = false;
@@ -7050,7 +7525,7 @@
         if (b) b.addEventListener('click', function () { dietMealSel = m.k; syncDietMealBtns(); });
       });
 
-      document.getElementById('btn-open-settings').addEventListener('click', function () { openOverlay('settings-modal'); refreshBackupReminder(); syncStrongNotifyBtn(); syncRingtoneBtn(); syncNotifyStatus(); });
+      document.getElementById('btn-open-settings').addEventListener('click', function () { openOverlay('settings-modal'); refreshBackupReminder(); syncStrongNotifyBtn(); syncRingtoneBtn(); syncNotifyStatus(); refreshSyncUi(); });
 
       document.getElementById('btn-new-goal').addEventListener('click', function () { openGoalDialog(null); });
       document.getElementById('today-goal-strip').addEventListener('click', function () {
@@ -7453,6 +7928,64 @@
           }
         });
       }
+
+      // 云同步设置
+      function copySyncCode() {
+        var m = readSyncMeta();
+        var core = syncCore();
+        if (!m || !core) return;
+        var txt = core.formatCode(m.code);
+        var fallback = function () { toast('配对码：' + txt); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { toast('已复制配对码'); }, fallback);
+            return;
+          }
+        } catch (e) {}
+        fallback();
+      }
+      document.getElementById('btn-sync-gh-save').addEventListener('click', saveGhConfigFromUi);
+      document.getElementById('btn-sync-gh-edit').addEventListener('click', function () {
+        syncGhEditMode = true;
+        var repoEl = document.getElementById('sync-gh-repo');
+        var tokenEl = document.getElementById('sync-gh-token');
+        if (repoEl) repoEl.value = ghRepoLabel();
+        if (tokenEl) tokenEl.value = '';
+        refreshSyncUi();
+      });
+      document.getElementById('btn-sync-create').addEventListener('click', function () {
+        var core = syncCore();
+        if (!core) { toast('同步内核未加载'); return; }
+        enableCloudSync(core.makeCode(), true);
+      });
+      document.getElementById('btn-sync-join').addEventListener('click', function () {
+        var box = document.getElementById('sync-join-box');
+        if (box) box.classList.toggle('hidden');
+      });
+      document.getElementById('btn-sync-connect').addEventListener('click', function () {
+        var input = document.getElementById('sync-code-input');
+        enableCloudSync(input ? input.value : '', false);
+      });
+      document.getElementById('btn-sync-pair-export').addEventListener('click', exportPairFile);
+      document.getElementById('btn-sync-pair-import').addEventListener('click', function () {
+        var input = document.getElementById('sync-pair-file');
+        if (input) input.click();
+      });
+      document.getElementById('sync-pair-file').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        importPairFile(file);
+        e.target.value = '';
+      });
+      document.getElementById('btn-sync-now').addEventListener('click', function () { cloudSyncNow(true); });
+      document.getElementById('btn-sync-copy').addEventListener('click', copySyncCode);
+      document.getElementById('btn-sync-off').addEventListener('click', function () {
+        if (window.confirm && !window.confirm('关闭后本机数据保留，云端副本不会被删除。确定关闭？')) return;
+        disableCloudSync();
+      });
+      document.getElementById('btn-sync-keep-cloud').addEventListener('click', function () { resolveSyncConflict(true); });
+      document.getElementById('btn-sync-keep-local').addEventListener('click', function () { resolveSyncConflict(false); });
+      document.getElementById('btn-sync-later').addEventListener('click', function () { closeOverlay('sync-conflict-modal'); refreshSyncUi(); });
+      refreshSyncUi();
 
       document.getElementById('btn-native-notify').addEventListener('click', function () {
         scheduleNativeNotifications(false);

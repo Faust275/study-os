@@ -53,6 +53,12 @@ jobs:
       - name: Run web regression tests
         run: npm run test:web
 
+      - name: Run sync protocol tests
+        run: npm run test:sync
+
+      - name: Run GitHub transport tests
+        run: npm run test:sync-gh
+
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:

@@ -2,7 +2,7 @@
 
 面向单个学期的「课表 + 学习闭环」个人应用：把每天要上的课、要交的作业、专注时长、成绩构成、睡眠与步数、饮食与账目收在一个入口里。同一份代码既是可离线安装的 **PWA**，也是带原生能力的 **Android APK**（Capacitor 壳，包名 `com.faust275.studyos`）。
 
-当前版本 **1.0.15**，面向 2026 冬学期（15 周）自用；不是多用户产品，没有账号体系与云同步。
+当前版本 **1.1.0**，面向 2026 冬学期（15 周）自用；不是多用户产品，没有账号体系。数据默认只存本机，可选开启端到端加密的云同步（GitHub 私有仓库，配对码派生密钥）。
 
 ## 项目背景
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | [course-planner](https://github.com/Faust275/course-planner) | 前代通用课表 PWA + Capacitor 壳（`com.faust275.courseplanner`） | 功能思路的前身：课表、专注、记账、成绩等模块在这里首次成型。Study OS 针对单学期重写日期模型与界面，**独立包名**，可与旧版共存、互不覆盖；旧项目保持原样，不再跟进新功能。 |
 | [math-course-hub](https://github.com/Faust275/math-course-hub) | 配套讲义 / 教材静态站 | 内容侧搭档。Study OS **不内嵌教材正文**，只在今日页教材入口、英语错词本等处深链过去，避免两处维护同一份内容。 |
-| 本仓库 study-os | 学期日程与个人数据中枢 | PWA（GitHub Pages 可直接托管）+ Android APK（GitHub Actions 构建）；数据只存在本机。 |
+| 本仓库 study-os | 学期日程与个人数据中枢 | PWA（GitHub Pages 可直接托管）+ Android APK（GitHub Actions 构建）；数据默认只存在本机，可选端到端加密云同步。 |
 
 一句话：**Hub 管内容，Study OS 管日程与数据，Course Planner 是前代通用版**。
 
@@ -31,6 +31,7 @@
 - **成绩**：树形成绩构成、平时分/期末分试算、考勤联动。
 - **生活**：睡眠分期与步数（Health Connect，只读）、饮食记录、账本、日记。
 - **提醒与导出**：21 天课程提醒、专注结束闹钟（原生 AlarmManager）、`.ics` 日历导出、JSON 备份与自动快照。
+- **可选云同步**：整份数据先用配对码派生的 AES-GCM 密钥加密，再经 GitHub Contents API 写入自建私有仓库；两台设备输入同一配对码即可互相同步，仓库里只有密文。令牌只存本机，可随时吊销。
 - **Android 原生**：4 个桌面小组件（含免拉起打勾）、Health Connect 同步、通知、备份写入 `Download/StudyOS/`。
 
 ## 技术架构
@@ -38,8 +39,9 @@
 ```
 study-os/
 ├── index.html              单页应用：视图 + 业务逻辑（无构建步骤）
+├── sync-core.js            云同步内核：配对码派生密钥、AES-GCM、Contents API 传输
 ├── app.css                 离线样式，check:classes 保证类名不悬空
-├── sw.js                   Service Worker，缓存版本 study-os-v34
+├── sw.js                   Service Worker，缓存版本 study-os-v35
 ├── manifest.json           PWA 清单
 ├── tools/check-classes.mjs CSS 类名门禁（CI 必跑）
 ├── tools/verify-web.mjs    Web 行为回归测试（固定时钟，CI 必跑）
@@ -107,11 +109,11 @@ keytool -genkeypair -v \
 
 4. 从 debug 包切到签名包只需一次：旧包「设置 → 导出备份」→ 卸载 → 安装签名包 → 导入备份。之后同签名的新包可直接覆盖升级。
 
-**versionCode 规则**：由 `package.json` 版本推导（`1.0.15 → 10015`）；CI 取 `max(推导值, 10000 + run_number)`，保证递增。手工构建被提示版本过低时，用 `APP_VERSION_CODE` 覆盖。
+**versionCode 规则**：由 `package.json` 版本推导（`1.1.0 → 10100`）；CI 取 `max(推导值, 10000 + run_number)`，保证递增。手工构建被提示版本过低时，用 `APP_VERSION_CODE` 覆盖。
 
 ## 已知限制
 
-- 单人自用，无多用户、无云同步、无跨设备实时合并（仅同源多标签页做保守同步）。
+- 单人自用，无多用户、无跨设备实时合并（云同步是整份数据的可选加密上传，不是实时协作）；仅同源多标签页做保守同步。
 - 动态空档推荐、实时白噪音、顺延到明天、考场时间录入、节假日/停课批量例外、二维码同步、加密备份、全文笔记搜索均未实现。
 - 数据模型与界面围绕 2026 冬学期，换学期需要改模板与日期例外，不是开箱即用的通用日历。
 - Health Connect 依赖小米运动健康把数据写入系统；部分机型/权限组合下只能拿到步数或拿不到睡眠分期。
@@ -122,9 +124,17 @@ keytool -genkeypair -v \
 - 业务与视图集中在 `index.html`（约 330 KB，按注释分区：状态/迁移、日期模型、各页渲染、原生桥）。
 - 原生能力看 `android/app/src/main/java/com/faust275/studyos/`，其中 `NotifyPlugin.kt`（21 天提醒 + 专注闹钟 ID 1500）、`HealthConnectPlugin.kt`（LocalDateTime 聚合）、`widget/`（原子快照与勾选队列）最值得先读。
 - 数据风险点：`migrateState()` 的清洗白名单、`restoreState()` 的回滚、多标签页 `storage` 监听。
-- 构建门禁：`tools/check-classes.mjs`、`tools/verify-web.mjs`、`.github/workflows/build-apk.yml`。
+- 构建门禁：`tools/check-classes.mjs`、`tools/verify-web.mjs`、`tools/verify-sync.mjs`、`tools/verify-sync-gh.mjs`、`.github/workflows/build-apk.yml`。
 
 ## 更新记录
+
+### v1.1.0
+- 云同步（可选）：设置页填入自建 GitHub 私有仓库与细粒度令牌后，两台设备输入同一配对码即可同步；数据先在本机用配对码派生的 AES-GCM 密钥加密，仓库只存密文。
+- 配对文件：已开启同步的设备可导出 `studyos-pair-*.json`（仓库 + 配对码；令牌默认不写入，勾选「含令牌」会二次确认），另一台设备导入后只需补令牌。配对码即解密密钥，文件请勿公开发送。
+- 冲突处理：同一记录两边都有改动时弹出选择页，可「用云端覆盖本机」或「用本机覆盖云端」，覆盖前自动保留云端副本。
+- 同步按 5 秒防抖自动上传，回到前台、恢复联网时自动拉取；专注计时中不打断。离线时明确提示，不做假同步。
+- 同步冲突判定只用本机 `_savedAt` 判断本机改动、用云端文件 sha 判断云端改动，不比较两台设备的系统时钟。
+- 缓存版本 v35。
 
 ### v1.0.15
 - 设置体验：新增「5 秒后试响」，当场验通通知/全屏/铃声链路（点完需立刻锁屏）；网页端只保留导出日历，强提醒、铃声、精确闹钟与试响折叠为一行说明。

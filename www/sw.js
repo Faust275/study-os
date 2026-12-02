@@ -1,7 +1,8 @@
-const CACHE_NAME = 'study-os-v34';
+const CACHE_NAME = 'study-os-v35';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './sync-core.js',
   './app.css',
   './manifest.json',
   './icon.svg',

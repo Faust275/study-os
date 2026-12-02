@@ -868,3 +868,25 @@ assert(html.includes("navigator.wakeLock.request('screen')") && html.includes("b
 assert(html.includes("html:not(.native-app) .native-only") && html.includes('native-app'),
   'native-only settings must collapse on web');
 console.log('[PASS] 1.0.15: strong sig / exact toast merge / 2330 normal / diet 1000 / wake lock / native-only verified');
+
+assert(html.includes('<script src="./sync-core.js"></script>') && html.includes('study_os_sync_v1'),
+  'cloud sync must load sync-core.js and keep pairing meta local');
+assert(html.includes('id="btn-sync-create"') && html.includes('id="btn-sync-now"') && html.includes('id="sync-badge"'),
+  'settings cloud sync card must expose create / now / badge');
+assert(html.includes('id="sync-conflict-modal"') && html.includes('btn-sync-keep-cloud') && html.includes('btn-sync-keep-local'),
+  'conflict modal must offer keep-cloud / keep-local');
+assert(/cloudSyncNow/.test(html) && /scheduleCloudSync/.test(html) && /resolveSyncConflict/.test(html) && html.includes('study_os_sync_conflict'),
+  'sync engine hooks (debounced push, manual sync, conflict backup) must be wired');
+assert(html.includes("navigator.onLine") && html.includes("'sync-conflict-modal'"),
+  'offline guard and overlay registration must exist');
+assert(html.includes('study_os_sync_gh') && html.includes('createGitHubTransport') && html.includes('ghTransport()'),
+  'GitHub repository transport must back the sync engine');
+assert(html.includes('id="sync-gh-repo"') && html.includes('id="sync-gh-token"') && html.includes('id="btn-sync-gh-save"'),
+  'settings must expose repo/token inputs with a save action');
+assert(html.includes("'sync/' + meta.id + '.json'") && html.includes('baseSha || null'),
+  'sync records must be stored per pairing id with sha-based optimistic lock');
+assert(html.includes('id="btn-sync-pair-export"') && html.includes('id="btn-sync-pair-import"') && html.includes("app: 'studyos-pair'") && html.includes('pendingPairCode'),
+  'pairing file export/import must be wired into the sync card');
+assert(html.includes('sync-pair-with-token') && html.includes('配对文件含配对码'),
+  'pairing file must warn about code sensitivity and opt-in token export');
+console.log('[PASS] 1.1.0: cloud sync wired (GitHub repo + pairing meta / settings card / conflict sheet / engine hooks)');
