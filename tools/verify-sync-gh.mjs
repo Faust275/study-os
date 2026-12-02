@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const core = require('../sync-core.js');
 
-const TOKEN = 'github_pat_test_token_1234567890';
+const TOKEN = 'fake_test_token_1234567890_alpha';
 const OWNER = 'faust275';
 const REPO = 'studyos-sync-data';
 const PATH = 'sync/' + 'a'.repeat(64) + '.json';
@@ -106,7 +106,7 @@ assert.equal(afterRace.record.rev, 99, 'concurrent writer must win; mine must no
 console.log('[PASS] gh: concurrent update detected via sha, no silent overwrite');
 
 // 4. 无权限 / 错误令牌 -> AUTH
-const bad = core.createGitHubTransport({ owner: OWNER, repo: REPO, token: 'github_pat_wrong_token_000000', fetchImpl: fake.fetchImpl });
+const bad = core.createGitHubTransport({ owner: OWNER, repo: REPO, token: 'fake_wrong_token_000000_beta', fetchImpl: fake.fetchImpl });
 await assert.rejects(bad.read(PATH), (e) => e.code === 'AUTH', 'bad token must surface AUTH');
 console.log('[PASS] gh: bad token rejected as AUTH');
 
