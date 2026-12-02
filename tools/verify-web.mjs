@@ -949,3 +949,82 @@ assert(
 assert(html.includes('id="theme-seg-group"') && html.includes("code === 'NOT_FOUND'"),
   'settings theme switcher and NOT_FOUND sync error message must exist');
 console.log('[PASS] 1.2.0: 3-state theme migration / settings switcher / E-Ink zero-ghosting CSS / NOT_FOUND hint verified');
+
+// Test Case M (1.3.0): Winter gym/run/piano schedule, guide cards, quota auto-sync, weekly review & diet snack/water
+const mSeed = JSON.parse(h1.store.get('study_os_state'));
+mSeed.isDemoData = false;
+mSeed.uiIso = '2026-11-30'; // Winter Monday (w1)
+mSeed.followToday = true;
+const hMon = createHarness({ study_os_state: JSON.stringify(mSeed) }, { nowIso: '2026-11-30T10:00:00' });
+const monFlow = hMon.elements.get('schedule-flow').innerHTML;
+assert(!monFlow.includes('data-itemkey="2026-11-30|m7"'), 'Winter Monday must remove m7 campus run');
+assert(monFlow.includes('含每周 2h 学校钢琴课'), 'Winter Monday m3 must note 2h piano class');
+assert(monFlow.includes('50m切块'), 'Winter Monday m8 must carry 50m piano sub');
+
+// Tuesday 2026-12-01: t5b run + t6 shifted to 21:20–23:30, t5b excluded from ring (still 2/6) & alarms
+const tueFlow = h3b.elements.get('schedule-flow').innerHTML;
+assert(tueFlow.includes('data-itemkey="2026-12-01|t5b"') && tueFlow.includes('20:35–21:05'), 'Winter Tuesday must include t5b campus run');
+assert(tueFlow.includes('21:20–23:30'), 'Winter Tuesday t6 must shift to 21:20–23:30');
+assert(!alarms.some((a) => a.title.includes('校园跑')), 'Campus run (type=rest) must stay out of native strong alarms');
+
+// Wednesday 2026-12-02: w4 Gym A (16:10–17:20), w6 recovery jog, expand w4 -> renders guide card
+mSeed.uiIso = '2026-12-02';
+mSeed.expandedItem = '2026-12-02|w4';
+const hWed = createHarness({ study_os_state: JSON.stringify(mSeed) }, { nowIso: '2026-12-02T10:00:00' });
+await waitFor(() => !hWed.elements.get('btn-write-review').textContent.includes('统计中'), 'Weekly review snaps should finish');
+const wedFlow = hWed.elements.get('schedule-flow').innerHTML;
+assert(wedFlow.includes('健身房力量训练（课表 A）') && wedFlow.includes('16:10–17:20'));
+assert(wedFlow.includes('校园跑（慢跑排酸）'));
+assert(wedFlow.includes('高位下拉') && wedFlow.includes('4×10–12'), 'Expanded Gym A must render guide details');
+
+// Mark w4 done -> auto-syncs quotaCounts.w1['q-gym'] === 1 and updates weekly review + diary note
+const doneWedBtn = new hWed.FakeElement('', 'button', hWed.document);
+doneWedBtn.className = 'item-act';
+doneWedBtn.setAttribute('data-act', 'done');
+doneWedBtn.setAttribute('data-key', '2026-12-02|w4');
+hWed.document.dispatch('click', {
+  target: { closest: (sel) => (sel === '.item-act' ? doneWedBtn : null) }
+});
+const savedWed = JSON.parse(hWed.store.get('study_os_state'));
+assert.equal(savedWed.quotaCounts.w1['q-gym'], 1, 'Completing Gym A must auto-sync q-gym quota to 1');
+assert(hWed.elements.get('wr-wellness').textContent.includes('力 1/2'), 'Weekly review must reflect gym 1/2');
+hWed.elements.get('wr-next-note').value = '下周高位下拉加一档，钢琴攻前奏第 5–8 小节';
+hWed.elements.get('btn-write-review').click();
+const savedReview = JSON.parse(hWed.store.get('study_os_state'));
+assert(savedReview.diary[0].text.includes('力 1/2') && savedReview.diary[0].text.includes('下周高位下拉加一档'),
+  'Weekly review diary entry must include wellness stats and next-week focus note');
+
+// Sunday 2026-11-29: su3b Gym B (16:00–17:15) + expanded guide
+mSeed.uiIso = '2026-11-29';
+mSeed.expandedItem = '2026-11-29|su3b';
+const hSun = createHarness({ study_os_state: JSON.stringify(mSeed) }, { nowIso: '2026-11-29T10:00:00' });
+const sunFlow = hSun.elements.get('schedule-flow').innerHTML;
+assert(sunFlow.includes('健身房力量训练（课表 B）') && sunFlow.includes('16:00–17:15'));
+assert(sunFlow.includes('哑铃箭步蹲'), 'Expanded Gym B must render lunge guide');
+
+// Spring (2027-02-24 Wed) and Winter Break (2027-01-20 Wed) must NOT inject gym blocks
+mSeed.uiIso = '2027-02-24';
+mSeed.expandedItem = null;
+const hSpring = createHarness({ study_os_state: JSON.stringify(mSeed) }, { nowIso: '2027-02-24T10:00:00' });
+assert(!hSpring.elements.get('schedule-flow').innerHTML.includes('健身房力量训练'), 'Spring semester must not inject winter gym blocks');
+mSeed.uiIso = '2027-01-20';
+const hBreak = createHarness({ study_os_state: JSON.stringify(mSeed) }, { nowIso: '2027-01-20T10:00:00' });
+assert(!hBreak.elements.get('schedule-flow').innerHTML.includes('健身房力量训练'), 'Winter break must not inject winter gym blocks');
+
+// Diet: 4 meal columns (incl. 加餐), dynamic tip (Wed strength vs Sat rest), 2L water tracker
+const dietAxisHtml = hWed.elements.get('diet-axis').innerHTML;
+assert(dietAxisHtml.includes('<b>加餐</b>'), 'Diet axis must render 4th snack column');
+assert(hWed.elements.get('diet-day-tip').textContent.includes('力量训练日'), 'Wednesday diet tip must reflect strength day');
+const satBtn = new hWed.FakeElement('', 'button', hWed.document);
+satBtn.className = 'day-btn';
+satBtn.setAttribute('data-day-iso', '2026-12-05');
+hWed.document.dispatch('click', { target: { closest: (sel) => (sel === '.day-btn' ? satBtn : null) } });
+assert(hWed.elements.get('diet-day-tip').textContent.includes('休息日'), 'Saturday diet tip must reflect rest day & treat meal');
+const water3 = new hWed.FakeElement('', 'button', hWed.document);
+water3.className = 'water-dot-btn';
+water3.setAttribute('data-water-step', '3');
+hWed.document.dispatch('click', { target: { closest: (sel) => (sel === '.water-dot-btn' ? water3 : null) } });
+const savedWater = JSON.parse(hWed.store.get('study_os_state'));
+assert.equal(savedWater.waterDone['2026-12-05'], 3, 'Clicking 3rd water dot must save waterDone=3');
+assert.equal(hWed.elements.get('diet-water-val').textContent, '1.5 / 2.0 L');
+console.log('[PASS] 1.3.0: winter schedule/guides, quota auto-sync, weekly review, and diet snack/water verified');

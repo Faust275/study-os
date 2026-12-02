@@ -952,6 +952,8 @@
     html.eink .diet-col .bar { background: #000000; opacity: 1; }
     html.eink .diet-col.empty .bar { background: #FFFFFF; border: 1.5px dashed #000000; }
     html.eink .diet-ref { border-top: 1.5px dashed #000000; }
+    html.eink .water-dot-btn { background: #FFFFFF; border: 1.5px solid #000000; color: #000000; }
+    html.eink .water-dot-btn.on { background: #000000; border-color: #000000; color: #FFFFFF; }
     html.eink #quota-plans-list .qdot-btn { border: 1.5px solid #000000 !important; }
     html.eink #quota-plans-list .qdot-btn.text-white { background: #000000 !important; color: #FFFFFF !important; }
     html.eink .cal-day-btn { border-color: #CCCCCC; }
@@ -973,7 +975,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
 <style id="diet-axis-style">
-  .diet-axis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:2px 0 0; }
+  .diet-axis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:2px 0 0; }
   .diet-col { display:flex; flex-direction:column; align-items:center; }
   .diet-col .kcal { font-size:10px; line-height:1.4; color:var(--ink-soft); font-variant-numeric:tabular-nums; margin-bottom:3px; min-height:14px; }
   .diet-col .barwrap { width:100%; height:86px; display:flex; align-items:flex-end; justify-content:center; position:relative; }
@@ -988,6 +990,8 @@
   .diet-meal-btn { font-size:11px; padding:5px 9px; color:var(--ink-soft); background:transparent; }
   .diet-meal-btn + .diet-meal-btn { border-left:1px solid var(--line); }
   .diet-meal-btn.on { background:var(--ink); color:var(--bg); }
+  .water-dot-btn { width:22px; height:22px; border-radius:9999px; border:1px solid var(--line-strong); font-size:9px; color:var(--ink-faint); display:inline-flex; align-items:center; justify-content:center; transition:background-color 0.15s ease, color 0.15s ease; }
+  .water-dot-btn.on { background:var(--ana); border-color:var(--ana); color:#FFFFFF; font-weight:600; }
   .diet-grp { padding-top:8px; }
   .diet-grp + .diet-grp { border-top:1px solid var(--line); margin-top:6px; }
   .diet-grp-h { display:flex; justify-content:space-between; align-items:baseline; font-size:10px; color:var(--ink-faint); letter-spacing:.06em; }
@@ -1281,6 +1285,7 @@
             <select id="diary-kind" class="text-xs surf-2 border rounded-lg px-2 py-1 txt-soft" style="border-color:var(--line)">
               <option value="反例">反例 / 定理</option>
               <option value="灵感">灵感速记</option>
+              <option value="训练">训练 / 练琴</option>
               <option value="日记">日常日记</option>
             </select>
           </div>
@@ -1353,7 +1358,12 @@
             <div class="text-[10px] txt-faint">考勤</div>
             <div id="wr-attendance" class="text-[11px] font-semibold num-tab txt-main mt-0.5">—</div>
           </div>
+          <div class="surf-2 rounded-xl p-2.5" style="grid-column:span 2 / span 2">
+            <div class="text-[10px] txt-faint">运动与练琴 · 饮水</div>
+            <div id="wr-wellness" class="text-xs font-semibold num-tab txt-main mt-0.5">—</div>
+          </div>
         </div>
+        <input id="wr-next-note" type="text" maxlength="120" placeholder="下周待加重 1–2 个器械动作 / 钢琴待攻新乐句（点「写入日记」时一并记下）" class="w-full px-3 py-1.5 rounded-xl surf-2 border text-[11px] txt-main focus:outline-none" style="border-color:var(--line)">
         <div id="weekly-review-note" class="text-[10px] txt-faint leading-relaxed"></div>
       </div>
 
@@ -1590,6 +1600,16 @@
             <span id="diet-day-label" class="text-xs font-medium txt-main">今日饮食</span>
             <span id="diet-kcal-total" class="text-xs num-tab txt-soft">0 / 2100 kcal</span>
           </div>
+          <div id="diet-day-tip" class="px-3 py-2 rounded-xl surf-2 text-[11px] txt-soft leading-relaxed"></div>
+          <details id="diet-guide-box" class="rounded-xl surf-2 px-3 py-2 text-[11px] txt-soft">
+            <summary class="cursor-pointer select-none font-medium txt-main">食堂优选与避坑速查</summary>
+            <div class="mt-2 space-y-1.5 leading-relaxed pt-1.5 border-t" style="border-color:var(--line)">
+              <div><strong class="txt-main">早餐 07:30–08:00</strong>：2 个水煮蛋（或 1 蛋 + 250ml 纯牛奶/无糖豆浆）+ 1 个杂粮馒头/肉包/半根玉米或真全麦吐司；避开油条、甜面包、奶油蛋糕、葱油拌面、手抓饼。</div>
+              <div><strong class="txt-main">午餐 12:00</strong>：1 拳主食（7–8 成饭）+ 1 掌心瘦肉（去皮卤鸡腿/白切鸡/清蒸鱼/瘦牛肉/豆腐）+ 2 拳绿叶菜（过油菜清汤涮）；避开糖醋里脊、红烧肉、地三鲜、炒饭盖浇饭。</div>
+              <div><strong class="txt-main">晚餐 17:30–18:30</strong>：力量/跑步日足量蛋白 + 2/3 主食（半碗饭/玉米/红薯）；周五与周六主食微收、七八分饱；每日只喝白水/纯茶/黑咖啡/无糖气泡水约 2L。</div>
+              <div><strong class="txt-main">晚间加餐 22:30 按需</strong>：练后若饿选 1 盒纯牛奶 / 无糖酸奶或 1 个水煮蛋；严禁饼干、泡面、烧烤、含糖奶茶；每周可留 1 顿放松餐。</div>
+            </div>
+          </details>
           <div id="diet-axis" class="diet-axis"></div>
           <div class="diet-cap">柱满格 1000 kcal，虚线＝每餐约 700 kcal 的参考；空柱表示这一餐还没记。</div>
           <div class="flex flex-wrap gap-2 items-center">
@@ -1597,10 +1617,18 @@
               <button type="button" class="diet-meal-btn" id="diet-meal-breakfast" data-meal="breakfast">早</button>
               <button type="button" class="diet-meal-btn" id="diet-meal-lunch" data-meal="lunch">午</button>
               <button type="button" class="diet-meal-btn" id="diet-meal-dinner" data-meal="dinner">晚</button>
+              <button type="button" class="diet-meal-btn" id="diet-meal-snack" data-meal="snack">加餐</button>
             </div>
             <input id="diet-name" type="text" placeholder="吃了什么，如：鸡腿饭" class="flex-1 min-w-[130px] text-xs surf-2 border rounded-lg px-2.5 py-1.5 focus:outline-none" style="border-color:var(--line)">
             <input id="diet-kcal" type="number" placeholder="千卡" class="w-20 shrink-0 text-xs surf-2 border rounded-lg px-2.5 py-1.5 num-tab focus:outline-none" style="border-color:var(--line)">
             <button type="button" id="btn-add-diet" class="px-3 py-1.5 rounded-lg text-xs shrink-0 whitespace-nowrap" style="background:var(--ink);color:var(--bg)">记录</button>
+          </div>
+          <div id="diet-water-bar" class="flex items-center justify-between gap-2 pt-2 border-t text-xs" style="border-color:var(--line)">
+            <div class="flex items-center gap-2">
+              <span class="txt-soft">今日饮水</span>
+              <span id="diet-water-val" class="num-tab font-medium txt-main">0.0 / 2.0 L</span>
+            </div>
+            <div id="diet-water-dots" class="flex items-center gap-1.5"></div>
           </div>
           <div id="diet-list"></div>
         </div>
@@ -2358,10 +2386,58 @@
             { id: 'zju-mk-div1', divider: '午饭与通勤 12:25–13:25' },
             { id: 'zju-mk-3', t: '13:25–15:50', title: '【补12/31周四】代数学 I（东1A）', type: 'class', attendable: true, hub: weekObj.algUrl },
             { id: 'zju-mk-4', t: '16:15–17:00', title: '【补12/31周四】身体素质（田径）', type: 'class', attendable: true },
-            { id: 'zju-mk-5', t: '17:00–17:20', title: '校园跑步 20m', type: 'rest' },
+            { id: 'zju-mk-5', t: '17:00–17:20', title: '校园跑步 20m', type: 'rest', quotaTag: 'run' },
             { id: 'zju-mk-div2', divider: '晚饭 17:30–18:10' },
             { id: 'zju-mk-6', t: '18:30–20:45', title: '期末总复习 · ' + weekObj.algShort, type: 'study', hub: weekObj.algUrl }
           ];
+        }
+      };
+
+      var PLAN_GUIDES = {
+        gymA: {
+          title: '课表 A · 背/胸/腿/手臂/核心',
+          meta: '热身 5m · 组间 60–90s · 最后 2 次发酸不变形即达标',
+          items: [
+            { name: '高位下拉', alt: '单杠离心引体慢放 4s', sets: '4×10–12' },
+            { name: '坐姿器械推胸 / 哑铃卧推', alt: '上斜俯卧撑', sets: '3×10–12' },
+            { name: '坐姿腿举 / 哑铃高脚杯深蹲', alt: '自重深蹲', sets: '3×12–15' },
+            { name: '哑铃二头弯举', alt: '龙门架绳索弯举', sets: '3×12' },
+            { name: '平板支撑（全程不塌腰）', alt: '', sets: '3×30–45s' }
+          ],
+          footer: '满上限后下次加最小一档重量；宿舍不铺垫、不在软床做俯卧撑/平板。'
+        },
+        gymB: {
+          title: '课表 B · 中背/肩/下肢/握力/核心',
+          meta: '热身 5m · 组间 60–90s · 前两周箭步蹲控轻重量',
+          items: [
+            { name: '坐姿划船', alt: '低杠澳式引体', sets: '4×10–12' },
+            { name: '器械推肩 / 哑铃推举', alt: '哑铃侧平举', sets: '3×10–12' },
+            { name: '哑铃箭步蹲', alt: '自重交替弓箭步', sets: '3×每侧10–12' },
+            { name: '单杠被动悬垂 / 屈臂悬垂', alt: '', sets: '3×20–30s' },
+            { name: '仰卧死虫式 / 仰卧举腿', alt: '悬垂屈膝抬腿', sets: '3×12–15' }
+          ],
+          footer: '周一有匹克球，前两周箭步蹲优先自重或最轻哑铃，防腿软。'
+        },
+        piano50: {
+          title: '50 分钟高效切块 · C 大调和弦 + 1-5-8 分解',
+          meta: '简谱保兴趣 + 五线谱微视奏',
+          items: [
+            { name: '和弦盲换热身：左手 1-5-8 分解循环 C-G-Am-Em-F-C-Dm-G', alt: '', sets: '10m' },
+            { name: '五线谱微视奏：4 小节简单乐句慢速不低头', alt: '', sets: '5m' },
+            { name: '精准啃新乐句：只攻 4–8 小节至双手不断顿', alt: '', sets: '25m' },
+            { name: '熟曲收尾：完整过一遍保持手感与正反馈', alt: '', sets: '10m' }
+          ],
+          footer: ''
+        },
+        piano120: {
+          title: '2 小时整曲串联与踏板精修',
+          meta: '重点打磨音后踏板与低音区清晰度',
+          items: [
+            { name: '整曲段落衔接：慢速串通新旧乐句', alt: '', sets: '60m' },
+            { name: '音后踏板精修：口令「新和弦落键 → 脚立刻抬起再迅速踩下」', alt: '', sets: '45m' },
+            { name: '30 秒录音回听：排查节奏抢拍与踏板混音', alt: '', sets: '15m' }
+          ],
+          footer: ''
         }
       };
 
@@ -2384,6 +2460,7 @@
             { id: 'exam-' + dIdx + '-3', t: '18:45–21:30', title: '次日科目轻复盘（23:30 收尾）', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
           ];
         }
+        var isWinter = (weekObj.phase === 'winter');
         var isBreak = (weekObj.phase === 'break');
         var anaT = weekObj.anaShort;
         var algT = weekObj.algShort;
@@ -2418,82 +2495,116 @@
           ];
         }
 
-        var templates = [
-          [
-            { id: 'm1', t: '08:00–09:35', title: '几何学', type: 'class', attendable: true, course: '几何学' },
-            { id: 'm2', t: '10:00–12:25', title: '代数学I', type: 'class', attendable: true, course: '代数学', sub: '课上先跟进度' },
-            { id: 'm-b1', divider: '午饭 · 12:25–13:25' },
-            { id: 'm3', t: '13:25–15:50', title: '打开艺术之门', type: 'class', attendable: true },
-            { id: 'm4', t: '16:15–17:50', title: '匹克球', type: 'class', attendable: true },
-            { id: 'm-b2', divider: '晚饭 · 17:50–18:45' },
-            { id: 'm5', t: '18:50–19:15', title: '交周志', type: 'due' },
-            { id: 'm6', t: '19:20–20:55', title: '分析学作业收尾（1.5h）', type: 'due', course: '数学分析' },
-            { id: 'm7', t: '21:00–21:30', title: '校园跑', type: 'rest' },
-            { id: 'm8', t: '21:40–22:30', title: '练习钢琴', type: 'rest' },
-            { id: 'm9', t: '22:35–23:30', title: anaT + ' 预读', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
-          ],
-          [
-            { id: 't1', t: '08:00–09:40', title: '分析学作业核对', type: 'due', course: '数学分析' },
-            { id: 't2', t: '10:00–12:25', title: '分析学I', type: 'class', attendable: true, course: '数学分析' },
-            { id: 't-b1', divider: '午饭 · 12:25–13:25' },
-            { id: 't3', t: '13:25–15:50', title: anaT, type: 'ana', attendable: true, course: '数学分析', sub: 'C程课上自学', hub: weekObj.anaUrl },
-            { id: 't4', t: '16:15–17:50', title: cT, type: 'due', attendable: true, course: 'C 程', sub: '思政课上自学', hub: 'course-cprog.html' },
-            { id: 't-b2', divider: '晚饭 · 17:50–18:45' },
-            { id: 't5', t: '18:50–20:25', title: '新工科大学英语', type: 'class', attendable: true },
-            { id: 't6', t: '20:40–23:30', title: algT, type: 'alg', course: '代数学', hub: weekObj.algUrl }
-          ],
-          [
-            { id: 'w1', t: '08:00–09:35', title: '百万立方未来世界', type: 'class', attendable: true },
-            { id: 'w2', t: '09:55–12:00', title: '写代数学作业', type: 'due', course: '代数学' },
-            { id: 'w-b1', divider: '午饭 · 12:00–12:40' },
-            { id: 'w2b', t: '12:40–14:00', title: '代数学作业收尾（午间清零）', type: 'due', course: '代数学' },
-            { id: 'w3', t: '14:15–15:50', title: '几何学', type: 'class', attendable: true, course: '几何学' },
-            { id: 'w4', t: '16:10–17:30', title: anaT + ' 预热与例题', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
-            { id: 'w-b2', divider: '晚饭 · 17:30–18:10' },
-            { id: 'w5', t: '18:10–20:55', title: anaT + ' · 陶哲轩对照', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
-            { id: 'w6', t: '21:00–21:30', title: '校园跑', type: 'rest' },
-            { id: 'w7', t: '21:40–22:30', title: '练习钢琴', type: 'rest' },
-            { id: 'w8', t: '22:35–23:30', title: '数分定理默证与习题', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
-          ],
-          [
-            { id: 'th1', t: '08:00–09:35', title: '写完本周 C 程作业', type: 'due', attendable: true, course: 'C 程', sub: '机房课上', hub: 'course-cprog.html' },
-            { id: 'th2', t: '10:00–12:25', title: '分析学I', type: 'class', attendable: true, course: '数学分析' },
-            { id: 'th-b1', divider: '午饭与通勤 · 12:25–13:25' },
-            { id: 'th3', t: '13:25–15:50', title: '代数学I', type: 'class', attendable: true, course: '代数学', sub: '课上先跟进度' },
-            { id: 'th4', t: '16:15–17:00', title: '身体素质', type: 'class', attendable: true },
-            { id: 'th5', t: '17:00–17:20', title: '校园跑', type: 'rest' },
-            { id: 'th-b2', divider: '晚饭 · 17:20–18:00' },
-            { id: 'th6', t: '18:05–21:25', title: algT + ' 精读', type: 'alg', course: '代数学', hub: weekObj.algUrl },
-            { id: 'th7', t: '21:30–23:30', title: '分析学当天习题整理', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
-          ],
-          [
-            { id: 'f1', t: '08:00–09:40', title: algT + ' 习题', type: 'alg', course: '代数学', hub: weekObj.algUrl },
-            { id: 'f2', t: '10:00–11:35', title: '百万立方未来世界', type: 'class', attendable: true },
-            { id: 'f-b1', divider: '午饭 · 11:35–12:15' },
-            { id: 'f2b', t: '12:15–13:35', title: '本周双科错题与习题巩固', type: 'alg', course: '代数学', hub: weekObj.algUrl },
-            { id: 'f3', t: '13:50–17:40', title: anaT + ' 习题与证明', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
-            { id: 'f-b2', divider: '晚饭 · 17:40–18:20' },
-            { id: 'f4', t: '18:20–21:55', title: algT + ' 推进', type: 'alg', course: '代数学', hub: weekObj.algUrl },
-            { id: 'f5', t: '22:00–23:30', title: cT + ' 练习', type: 'due', course: 'C 程', hub: 'course-cprog.html' }
-          ],
-          [
-            { id: 'sa0', t: '08:20–14:45', title: '周六出游（含在外午饭与通勤）', type: 'rest' },
-            { id: 'sa3', t: '15:00–17:00', title: '练习钢琴', type: 'rest' },
-            { id: 'sa-b2', divider: '晚饭 · 17:00–18:10' },
-            { id: 'sa4', t: '18:15–20:15', title: '准备周日家教', type: 'due' },
-            { id: 'sa5', t: '20:30–23:00', title: '看部电影', type: 'rest' }
-          ],
-          [
-            { id: 'su1', t: '08:20–09:50', title: '几何学作业一次性完成', type: 'due', course: '几何学' },
-            { id: 'su2', t: '10:00–12:00', title: '带家教', type: 'class' },
-            { id: 'su-b1', divider: '午饭 · 12:00–12:40' },
-            { id: 'su2b', t: '12:40–14:10', title: '分析学作业主力第一段（1.5h）', type: 'due', course: '数学分析' },
-            { id: 'su3', t: '14:20–17:20', title: '本周定理闭卷过关与反例', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
-            { id: 'su-b2', divider: '晚饭 · 17:20–18:05' },
-            { id: 'su4', t: '18:10–20:10', title: '分析学作业主力第二段（2h）', type: 'due', course: '数学分析' },
-            { id: 'su5', t: '20:15–22:00', title: '核对作业与下周章节预热', type: 'alg', course: '代数学', hub: weekObj.algUrl }
-          ]
+        var monList = [
+          { id: 'm1', t: '08:00–09:35', title: '几何学', type: 'class', attendable: true, course: '几何学' },
+          { id: 'm2', t: '10:00–12:25', title: '代数学I', type: 'class', attendable: true, course: '代数学', sub: '课上先跟进度' },
+          { id: 'm-b1', divider: '午饭 · 12:25–13:25' },
+          isWinter
+            ? { id: 'm3', t: '13:25–15:50', title: '打开艺术之门', type: 'class', attendable: true, sub: '含每周 2h 学校钢琴课（无考核压力）' }
+            : { id: 'm3', t: '13:25–15:50', title: '打开艺术之门', type: 'class', attendable: true },
+          { id: 'm4', t: '16:15–17:50', title: '匹克球', type: 'class', attendable: true },
+          { id: 'm-b2', divider: '晚饭 · 17:50–18:45' },
+          { id: 'm5', t: '18:50–19:15', title: '交周志', type: 'due' },
+          { id: 'm6', t: '19:20–20:55', title: '分析学作业收尾（1.5h）', type: 'due', course: '数学分析' }
         ];
+        if (!isWinter) {
+          monList.push({ id: 'm7', t: '21:00–21:30', title: '校园跑', type: 'rest' });
+        }
+        monList.push(
+          isWinter
+            ? { id: 'm8', t: '21:40–22:30', title: '练习钢琴', type: 'rest', sub: '50m切块 · 盲换10m / 视奏5m / 新句25m / 熟曲10m', guide: 'piano50', quotaTag: 'piano' }
+            : { id: 'm8', t: '21:40–22:30', title: '练习钢琴', type: 'rest' },
+          { id: 'm9', t: '22:35–23:30', title: anaT + ' 预读', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
+        );
+
+        var tueList = [
+          { id: 't1', t: '08:00–09:40', title: '分析学作业核对', type: 'due', course: '数学分析' },
+          { id: 't2', t: '10:00–12:25', title: '分析学I', type: 'class', attendable: true, course: '数学分析' },
+          { id: 't-b1', divider: '午饭 · 12:25–13:25' },
+          { id: 't3', t: '13:25–15:50', title: anaT, type: 'ana', attendable: true, course: '数学分析', sub: 'C程课上自学', hub: weekObj.anaUrl },
+          { id: 't4', t: '16:15–17:50', title: cT, type: 'due', attendable: true, course: 'C 程', sub: '思政课上自学', hub: 'course-cprog.html' },
+          { id: 't-b2', divider: '晚饭 · 17:50–18:45' },
+          { id: 't5', t: '18:50–20:25', title: '新工科大学英语', type: 'class', attendable: true }
+        ];
+        if (isWinter) {
+          tueList.push({ id: 't5b', t: '20:35–21:05', title: '校园跑', type: 'rest', sub: '英语课后轻跑 25–30m，洗漱后再学代数', quotaTag: 'run' });
+        }
+        tueList.push({ id: 't6', t: isWinter ? '21:20–23:30' : '20:40–23:30', title: algT, type: 'alg', course: '代数学', hub: weekObj.algUrl });
+
+        var wedList = [
+          { id: 'w1', t: '08:00–09:35', title: '百万立方未来世界', type: 'class', attendable: true },
+          { id: 'w2', t: '09:55–12:00', title: '写代数学作业', type: 'due', course: '代数学' },
+          { id: 'w-b1', divider: '午饭 · 12:00–12:40' },
+          { id: 'w2b', t: '12:40–14:00', title: '代数学作业收尾（午间清零）', type: 'due', course: '代数学' },
+          { id: 'w3', t: '14:15–15:50', title: '几何学', type: 'class', attendable: true, course: '几何学' },
+          isWinter
+            ? { id: 'w4', t: '16:10–17:20', title: '健身房力量训练（课表 A）', type: 'rest', sub: '45–50m 力量 + 5m 热身 · 高位下拉 / 推胸 / 腿举 / 二头 / 平板', guide: 'gymA', quotaTag: 'gym' }
+            : { id: 'w4', t: '16:10–17:30', title: anaT + ' 预热与例题', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
+          { id: 'w-b2', divider: '晚饭 · 17:30–18:10' },
+          { id: 'w5', t: '18:10–20:55', title: anaT + ' · 陶哲轩对照', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
+          isWinter
+            ? { id: 'w6', t: '21:00–21:30', title: '校园跑（慢跑排酸）', type: 'rest', sub: '降速轻松跑 20–30m；若力量后偏累可直接跳过', quotaTag: 'run' }
+            : { id: 'w6', t: '21:00–21:30', title: '校园跑', type: 'rest' },
+          isWinter
+            ? { id: 'w7', t: '21:40–22:30', title: '练习钢琴', type: 'rest', sub: '50m切块 · 盲换10m / 视奏5m / 新句25m / 熟曲10m', guide: 'piano50', quotaTag: 'piano' }
+            : { id: 'w7', t: '21:40–22:30', title: '练习钢琴', type: 'rest' },
+          { id: 'w8', t: '22:35–23:30', title: '数分定理默证与习题', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
+        ];
+
+        var thuList = [
+          { id: 'th1', t: '08:00–09:35', title: '写完本周 C 程作业', type: 'due', attendable: true, course: 'C 程', sub: '机房课上', hub: 'course-cprog.html' },
+          { id: 'th2', t: '10:00–12:25', title: '分析学I', type: 'class', attendable: true, course: '数学分析' },
+          { id: 'th-b1', divider: '午饭与通勤 · 12:25–13:25' },
+          { id: 'th3', t: '13:25–15:50', title: '代数学I', type: 'class', attendable: true, course: '代数学', sub: '课上先跟进度' },
+          { id: 'th4', t: '16:15–17:00', title: '身体素质', type: 'class', attendable: true },
+          isWinter
+            ? { id: 'th5', t: '17:00–17:20', title: '校园跑', type: 'rest', sub: '身体素质课后 20m', quotaTag: 'run' }
+            : { id: 'th5', t: '17:00–17:20', title: '校园跑', type: 'rest' },
+          { id: 'th-b2', divider: '晚饭 · 17:20–18:00' },
+          { id: 'th6', t: '18:05–21:25', title: algT + ' 精读', type: 'alg', course: '代数学', hub: weekObj.algUrl },
+          { id: 'th7', t: '21:30–23:30', title: '分析学当天习题整理', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
+        ];
+
+        var friList = [
+          { id: 'f1', t: '08:00–09:40', title: algT + ' 习题', type: 'alg', course: '代数学', hub: weekObj.algUrl },
+          { id: 'f2', t: '10:00–11:35', title: '百万立方未来世界', type: 'class', attendable: true },
+          { id: 'f-b1', divider: '午饭 · 11:35–12:15' },
+          { id: 'f2b', t: '12:15–13:35', title: '本周双科错题与习题巩固', type: 'alg', course: '代数学', hub: weekObj.algUrl },
+          { id: 'f3', t: '13:50–17:40', title: anaT + ' 习题与证明', type: 'ana', course: '数学分析', hub: weekObj.anaUrl },
+          { id: 'f-b2', divider: '晚饭 · 17:40–18:20' },
+          { id: 'f4', t: '18:20–21:55', title: algT + ' 推进', type: 'alg', course: '代数学', hub: weekObj.algUrl },
+          { id: 'f5', t: '22:00–23:30', title: cT + ' 练习', type: 'due', course: 'C 程', hub: 'course-cprog.html' }
+        ];
+
+        var satList = [
+          { id: 'sa0', t: '08:20–14:45', title: '周六出游（含在外午饭与通勤）', type: 'rest' },
+          isWinter
+            ? { id: 'sa3', t: '15:00–17:00', title: '练习钢琴', type: 'rest', sub: '2h 整曲串联 · 音后踏板精修 · 30s 录音回听', guide: 'piano120', quotaTag: 'piano' }
+            : { id: 'sa3', t: '15:00–17:00', title: '练习钢琴', type: 'rest' },
+          { id: 'sa-b2', divider: '晚饭 · 17:00–18:10' },
+          { id: 'sa4', t: '18:15–20:15', title: '准备周日家教', type: 'due' },
+          isWinter
+            ? { id: 'sa5', t: '20:30–23:00', title: '看部电影', type: 'rest', sub: '完全休息日 · 睡前硬板床拉伸 5 分钟' }
+            : { id: 'sa5', t: '20:30–23:00', title: '看部电影', type: 'rest' }
+        ];
+
+        var sunList = [
+          { id: 'su1', t: '08:20–09:50', title: '几何学作业一次性完成', type: 'due', course: '几何学' },
+          { id: 'su2', t: '10:00–12:00', title: '带家教', type: 'class' },
+          { id: 'su-b1', divider: '午饭 · 12:00–12:40' },
+          { id: 'su2b', t: '12:40–14:10', title: '分析学作业主力第一段（1.5h）', type: 'due', course: '数学分析' },
+          { id: 'su3', t: isWinter ? '14:20–15:50' : '14:20–17:20', title: '本周定理闭卷过关与反例', type: 'ana', course: '数学分析', hub: weekObj.anaUrl }
+        ];
+        if (isWinter) {
+          sunList.push({ id: 'su3b', t: '16:00–17:15', title: '健身房力量训练（课表 B）', type: 'rest', sub: '45–50m 力量 + 5m 热身 · 划船 / 推肩 / 箭步蹲 / 悬垂 / 死虫式', guide: 'gymB', quotaTag: 'gym' });
+        }
+        sunList.push(
+          { id: 'su-b2', divider: '晚饭 · 17:20–18:05' },
+          { id: 'su4', t: '18:10–20:10', title: '分析学作业主力第二段（2h）', type: 'due', course: '数学分析' },
+          { id: 'su5', t: '20:15–22:00', title: '核对作业与下周章节预热', type: 'alg', course: '代数学', hub: weekObj.algUrl }
+        );
+
+        var templates = [monList, tueList, wedList, thuList, friList, satList, sunList];
         return templates[dIdx] || [];
       }
 
@@ -2501,8 +2612,12 @@
         { id: 'q-ana', title: '数学分析深度整块', target: 4, color: '#1E5663' },
         { id: 'q-alg', title: '代数学补基推进', target: 4, color: '#5B4386' },
         { id: 'q-vocab', title: '每日 20 分钟背单词', target: 7, color: '#1C1F2B', habitField: 'vocabDone' },
-        { id: 'q-sleep', title: '23:30 收尾 · 零点睡', target: 7, color: '#A6512B', habitField: 'sleepDone' }
+        { id: 'q-sleep', title: '23:30 收尾 · 零点睡', target: 7, color: '#A6512B', habitField: 'sleepDone' },
+        { id: 'q-run', title: '本周校园跑', target: 3, color: '#2B6150', blockTag: 'run' },
+        { id: 'q-gym', title: '健身房力量（周三A / 周日B）', target: 2, color: '#5A4185', blockTag: 'gym' },
+        { id: 'q-piano', title: '琴房练习（50m×2 + 2h）', target: 3, color: '#A84F28', blockTag: 'piano' }
       ];
+      var ALLOWED_QUOTA_IDS = { 'q-ana': 1, 'q-alg': 1, 'q-run': 1, 'q-gym': 1, 'q-piano': 1 };
 
       function isValidYm(ym) {
         return /^\d{4}-(?:0[1-9]|1[0-2])$/.test(String(ym || ''));
@@ -2547,6 +2662,7 @@
           attGradeCoupling: false,
           vocabDone: {},
           sleepDone: {},
+          waterDone: {},
           dueDone: {},
           blockDone: {},
           skipped: {},
@@ -2781,14 +2897,14 @@
           var v = rawQuota[k];
           if (typeof v === 'number' && isFinite(v) && v >= 0) {
             hasFlat = true;
-            if (k === 'q-ana' || k === 'q-alg') {
+            if (ALLOWED_QUOTA_IDS[k]) {
               var n = Math.min(20, Math.round(v));
               if (n > 0) flatBucket[k] = n;
             }
           } else if (isRecord(v) && /^w\d+$/.test(k)) {
             var wkObj = {};
             Object.keys(v).forEach(function (qk) {
-              if (qk === 'q-ana' || qk === 'q-alg') {
+              if (ALLOWED_QUOTA_IDS[qk]) {
                 var qn = cleanNum(v[qk], 0, 20, 0);
                 if (qn > 0) wkObj[qk] = Math.round(qn);
               }
@@ -2801,6 +2917,30 @@
           out[wid] = Object.assign({}, flatBucket, out[wid] || {});
         }
         return out;
+      }
+
+      function countWeekQuotaByTag(wk, tag) {
+        if (!wk || !tag) return 0;
+        var cnt = 0;
+        datesBetween(wk.startIso, wk.endIso).forEach(function (d) {
+          getDayItemsForDate(d).forEach(function (it) {
+            if (!it.divider && it.quotaTag === tag && state.blockDone[blockKey(d, it.id)]) cnt++;
+          });
+        });
+        return cnt;
+      }
+
+      function syncWeekQuotaForTag(iso, tag) {
+        if (!isValidIso(iso) || !tag) return;
+        var wk = WEEKS[segmentIndexFor(iso)];
+        if (!wk) return;
+        var qid = 'q-' + tag;
+        if (!ALLOWED_QUOTA_IDS[qid]) return;
+        var cnt = countWeekQuotaByTag(wk, tag);
+        if (!isRecord(state.quotaCounts)) state.quotaCounts = {};
+        if (!isRecord(state.quotaCounts[wk.id])) state.quotaCounts[wk.id] = {};
+        if (cnt > 0) state.quotaCounts[wk.id][qid] = cnt;
+        else delete state.quotaCounts[wk.id][qid];
       }
 
       function migrateState(raw) {
@@ -2934,6 +3074,15 @@
         merged.quotaCounts = normalizeQuotaCounts(raw.quotaCounts, curWid, merged.isDemoData);
         merged.vocabDone = normalizeHabitMap(merged.vocabDone, ui);
         merged.sleepDone = normalizeHabitMap(merged.sleepDone, ui);
+        var cleanWater = {};
+        if (isRecord(raw.waterDone)) {
+          Object.keys(raw.waterDone).forEach(function (wkIso) {
+            if (!isValidIso(wkIso)) return;
+            var wv = Math.round(cleanNum(raw.waterDone[wkIso], 0, 4, 0));
+            if (wv > 0) cleanWater[wkIso] = wv;
+          });
+        }
+        merged.waterDone = cleanWater;
         if (Array.isArray(merged.diet)) {
           merged.diet.forEach(function (d) {
             if (!isValidIso(d.isoDate)) d.isoDate = merged.uiIso;
@@ -4952,6 +5101,19 @@
                 '<input type="text" data-att-note="' + k + '" value="' + esc(att && att.note ? att.note : '') + '" placeholder="课内学了哪章（回车存）" class="att-note-inp flex-1 min-w-[120px] px-2 py-0.5 rounded-lg surf-2 border text-[11px] focus:outline-none" style="border-color:var(--line)">' +
                 '</div>'
               ) : '') +
+              ((item.guide && PLAN_GUIDES[item.guide]) ? (function () {
+                var gd = PLAN_GUIDES[item.guide];
+                return '<div class="surf-2 rounded-xl p-2.5 space-y-1.5 text-[11px]">' +
+                  '<div class="font-semibold txt-main">' + esc(gd.title) + '</div>' +
+                  (gd.meta ? '<div class="text-[10px] txt-faint">' + esc(gd.meta) + '</div>' : '') +
+                  '<div class="space-y-1 pt-1">' + gd.items.map(function (gi, idx) {
+                    return '<div class="flex items-start justify-between gap-2">' +
+                      '<span class="txt-main min-w-0">' + (idx + 1) + '. ' + esc(gi.name) + (gi.alt ? '<span class="txt-faint">（备选：' + esc(gi.alt) + '）</span>' : '') + '</span>' +
+                      '<span class="num-tab txt-soft shrink-0">' + esc(gi.sets) + '</span></div>';
+                  }).join('') + '</div>' +
+                  (gd.footer ? '<div class="text-[10px] txt-faint pt-1 border-t" style="border-color:var(--line)">' + esc(gd.footer) + '</div>' : '') +
+                  '</div>';
+              })() : '') +
               '</div>'
             ) : '') +
             '</div></div>';
@@ -5196,9 +5358,15 @@
         var focusText = (covered ? Math.round(focusMins) + ' 分钟' : '未记录') + ' · ' + covered + '/' + days.length + ' 天';
 
         var makeupN = Array.isArray(state.makeupPool) ? state.makeupPool.length : 0;
+        var wkQ = (state.quotaCounts && state.quotaCounts[wk.id]) ? state.quotaCounts[wk.id] : {};
+        var runCnt = Math.max(countWeekQuotaByTag(wk, 'run'), Number(wkQ['q-run']) || 0);
+        var gymCnt = Math.max(countWeekQuotaByTag(wk, 'gym'), Number(wkQ['q-gym']) || 0);
+        var pianoCnt = Math.max(countWeekQuotaByTag(wk, 'piano'), Number(wkQ['q-piano']) || 0);
+        var waterOkDays = days.filter(function (d) { return Number(state.waterDone && state.waterDone[d]) >= 4; }).length;
+        var wellnessText = '跑 ' + runCnt + '/3 · 力 ' + gymCnt + '/2 · 琴 ' + pianoCnt + '/3 · 饮水达标 ' + waterOkDays + ' 天';
         var rangeText = weekStart.slice(5).replace('-', '/') + '–' + weekEnd.slice(5).replace('-', '/');
         var summary = wk.label + '复盘（' + rangeText + '）：目标 ' + goalText +
-          '；日程 ' + blockN + '、作业 ' + dueN + '；专注 ' + focusText + '；考勤 ' + attText + '。';
+          '；日程 ' + blockN + '、作业 ' + dueN + '；' + wellnessText + '；专注 ' + focusText + '；考勤 ' + attText + '。';
         if (makeupN) summary += '待补 ' + makeupN + ' 项。';
 
         return {
@@ -5210,6 +5378,7 @@
           taskText: '日程 ' + blockN + ' · 作业 ' + dueN,
           focusText: focusText,
           attText: attText,
+          wellnessText: wellnessText,
           makeupN: makeupN,
           baselineIso: base ? base.iso : '',
           summary: summary
@@ -5223,7 +5392,7 @@
         var btn = document.getElementById('btn-write-review');
         if (ctx.preLaunch) {
           sub.textContent = '11/28 启动后可按周自动汇总';
-          ['wr-goals', 'wr-tasks', 'wr-focus', 'wr-attendance'].forEach(function (id) {
+          ['wr-goals', 'wr-tasks', 'wr-focus', 'wr-attendance', 'wr-wellness'].forEach(function (id) {
             document.getElementById(id).textContent = '—';
           });
           document.getElementById('weekly-review-note').textContent = '启动后可一键写入日记，不改动任何计划。';
@@ -5236,7 +5405,7 @@
         if (reviewSnaps === null) {
           var loading = buildWeeklyReviewData();
           sub.textContent = loading.weekLabel + ' · ' + loading.rangeText;
-          ['wr-goals', 'wr-tasks', 'wr-focus', 'wr-attendance'].forEach(function (id) {
+          ['wr-goals', 'wr-tasks', 'wr-focus', 'wr-attendance', 'wr-wellness'].forEach(function (id) {
             document.getElementById(id).textContent = '统计中…';
           });
           document.getElementById('weekly-review-note').textContent = '正在读取自动快照…';
@@ -5254,6 +5423,7 @@
         document.getElementById('wr-tasks').textContent = data.taskText;
         document.getElementById('wr-focus').textContent = data.focusText;
         document.getElementById('wr-attendance').textContent = data.attText;
+        document.getElementById('wr-wellness').textContent = data.wellnessText;
         var note = data.baselineIso ? '周初基线取自自动快照；' : '无周初快照，目标推进显示为 —；';
         note += '写入只新增一条日记，不改动计划。';
         if (data.makeupN) note += ' 当前待补 ' + data.makeupN + ' 项。';
@@ -5641,7 +5811,9 @@
           var isHabit = !!q.habitField;
           var cnt = isHabit
             ? wkDates.filter(function (d) { return habitDoneAt(state[q.habitField], d); }).length
-            : ((state.quotaCounts[wk.id] && state.quotaCounts[wk.id][q.id]) || 0);
+            : (q.blockTag
+              ? Math.max(countWeekQuotaByTag(wk, q.blockTag), ((state.quotaCounts[wk.id] && state.quotaCounts[wk.id][q.id]) || 0))
+              : ((state.quotaCounts[wk.id] && state.quotaCounts[wk.id][q.id]) || 0));
           var badge = cnt >= q.target ? '本周已达标' : (isHabit ? '联动打卡' : '推进中');
           var badgeCls = cnt >= q.target ? 'border tint-ana' : 'txt-soft surf-2';
           var dots = '';
@@ -5975,19 +6147,34 @@
       var DIET_MEALS = [
         { k: 'breakfast', t: '早饭', time: '07:30' },
         { k: 'lunch', t: '午饭', time: '12:10' },
-        { k: 'dinner', t: '晚饭', time: '18:30' }
+        { k: 'dinner', t: '晚饭', time: '18:00' },
+        { k: 'snack', t: '加餐', time: '22:30' }
       ];
-      function defaultDietMeal() { var h = new Date().getHours(); return h < 10 ? 'breakfast' : (h < 15 ? 'lunch' : 'dinner'); }
+      function defaultDietMeal() {
+        var h = new Date().getHours();
+        return h < 10 ? 'breakfast' : (h < 15 ? 'lunch' : (h < 21 ? 'dinner' : 'snack'));
+      }
       function dietMealOf(d) {
         var m = d && d.meal;
-        if (m === 'breakfast' || m === 'lunch' || m === 'dinner') return m;
+        if (m === 'breakfast' || m === 'lunch' || m === 'dinner' || m === 'snack') return m;
         var n = String((d && d.name) || '');
         if (/早|早餐|breakfast/i.test(n)) return 'breakfast';
         if (/午|午餐|lunch/i.test(n)) return 'lunch';
-        if (/晚|晚餐|夜宵|dinner|supper/i.test(n)) return 'dinner';
+        if (/加餐|牛奶|酸奶|夜宵|snack/i.test(n)) return 'snack';
+        if (/晚|晚餐|dinner|supper/i.test(n)) return 'dinner';
         var t = parseInt(String((d && d.id) || '').replace(/\D/g, ''), 10);
-        if (t > 1e12) { var h = new Date(t).getHours(); if (h < 10) return 'breakfast'; if (h < 15) return 'lunch'; return 'dinner'; }
+        if (t > 1e12) { var h = new Date(t).getHours(); if (h < 10) return 'breakfast'; if (h < 15) return 'lunch'; if (h >= 21) return 'snack'; return 'dinner'; }
         return 'lunch';
+      }
+      function dietDayTipText(iso) {
+        var wk = WEEKS[segmentIndexFor(iso)];
+        var isWinter = !!(wk && wk.phase === 'winter');
+        var dow = weekdayMon0(iso);
+        if (dow === 5) return '休息日 · 晚餐主食减半至七八分饱；本周可留 1 顿放松餐（如周六观影前）解馋';
+        if (isWinter && (dow === 2 || dow === 6)) return '力量训练日 · 午/晚餐保证瘦肉蛋白与 2/3–1 拳主食；练后若饿可加餐纯奶/鸡蛋';
+        if (isWinter && (dow === 0 || dow === 1 || dow === 3)) return '有氧运动日 · 早餐 2 蛋 + 干净碳水，晚跑或练琴后按需加餐 1 盒牛奶/蛋';
+        if (isWinter && dow === 4) return '无运动纯学习日 · 蛋白吃够，晚餐主食微收避免犯困，盯住 2L 饮水';
+        return '日常锚点 · 优质蛋白 + 蔬菜 + 干净碳水，避开含糖饮料与油糖糕点';
       }
       function syncDietMealBtns() {
         DIET_MEALS.forEach(function (m) {
@@ -6183,9 +6370,11 @@
         var dietIsToday = state.uiIso === LAST_TODAY_ISO;
         document.getElementById('diet-day-label').textContent = dietIsToday ? '今日饮食' : (state.uiIso.slice(5).replace(/^0/, '').replace('-', '月') + '日饮食');
         document.getElementById('diet-kcal-total').textContent = kcal + ' / 2100 kcal';
+        var tipEl = document.getElementById('diet-day-tip');
+        if (tipEl) tipEl.textContent = dietDayTipText(state.uiIso);
         if (!dietMealSel) dietMealSel = defaultDietMeal();
         syncDietMealBtns();
-        var dietByMeal = { breakfast: [], lunch: [], dinner: [] };
+        var dietByMeal = { breakfast: [], lunch: [], dinner: [], snack: [] };
         dietDay.forEach(function (d) { dietByMeal[dietMealOf(d)].push(d); });
         document.getElementById('diet-axis').innerHTML = DIET_MEALS.map(function (m) {
           var list = dietByMeal[m.k];
@@ -6196,12 +6385,24 @@
             '<div class="barwrap"><div class="diet-ref"></div><div class="bar" style="height:' + pct + '%"></div></div>' +
             '<div class="mt"><b>' + m.t + '</b><span>' + m.time + '</span></div></div>';
         }).join('');
+        var waterVal = Math.max(0, Math.min(4, Math.round(Number(state.waterDone && state.waterDone[state.uiIso]) || 0)));
+        var waterValEl = document.getElementById('diet-water-val');
+        if (waterValEl) waterValEl.textContent = (waterVal * 0.5).toFixed(1) + ' / 2.0 L';
+        var waterDotsEl = document.getElementById('diet-water-dots');
+        if (waterDotsEl) {
+          var wHtml = '';
+          for (var wi = 1; wi <= 4; wi++) {
+            var wOn = wi <= waterVal;
+            wHtml += '<button type="button" data-water-step="' + wi + '" class="water-dot-btn' + (wOn ? ' on' : '') + '" aria-label="饮水 ' + (wi * 0.5).toFixed(1) + ' 升">' + (wOn ? '✓' : '') + '</button>';
+          }
+          waterDotsEl.innerHTML = wHtml;
+        }
         document.getElementById('diet-list').innerHTML = DIET_MEALS.map(function (m) {
           var list = dietByMeal[m.k];
           if (!list.length) return '';
           return '<div class="diet-grp"><div class="diet-grp-h"><span>' + m.t + '</span></div>' +
             list.map(function (d) {
-              var dn = String(d.name || '').replace(/^(早饭|午饭|晚饭)\s*[·:：-]\s*/, '');
+              var dn = String(d.name || '').replace(/^(早饭|午饭|晚饭|加餐)\s*[·:：-]\s*/, '');
               return '<div class="diet-row"><span class="txt-main">' + esc(dn) + '</span>' +
                 '<div class="flex items-center gap-3"><span class="num-tab txt-soft">' + Number(d.kcal || 0) + ' kcal</span>' +
                 '<button type="button" data-del-diet="' + esc(d.id) + '" class="del-diet txt-faint">删</button></div></div>';
@@ -6690,7 +6891,11 @@
           var ak2 = actBtn.getAttribute('data-key');
           var target = findItemByKey(ak2);
           if (!target) return;
-          if (act === 'done') { state.blockDone[ak2] = !state.blockDone[ak2]; state.expandedItem = null; save(); renderAll(); }
+          if (act === 'done') {
+            state.blockDone[ak2] = !state.blockDone[ak2];
+            if (target.quotaTag) syncWeekQuotaForTag(ak2.split('|')[0], target.quotaTag);
+            state.expandedItem = null; save(); renderAll();
+          }
           else if (act === 'skip') { state.skipped[ak2] = !state.skipped[ak2]; state.expandedItem = null; save(); renderAll(); }
           else if (act === 'shift') { state.shifted[ak2] = add30Min(state.shifted[ak2] || target.t); save(); renderAll(); toast('已顺延 30 分钟'); }
           else if (act === 'focus') {
@@ -6963,6 +7168,21 @@
         var delDiet = e.target.closest('.del-diet');
         if (delDiet) { var snapDt = JSON.stringify(state); var dtid = delDiet.getAttribute('data-del-diet'); state.diet = state.diet.filter(function (d) { return d.id !== dtid; }); save(); renderLife(); toast('已删除饮食记录', snapDt); return; }
 
+        var waterBtn = e.target.closest('.water-dot-btn');
+        if (waterBtn) {
+          var wStep = Math.max(1, Math.min(4, parseInt(waterBtn.getAttribute('data-water-step'), 10) || 1));
+          if (!isRecord(state.waterDone)) state.waterDone = {};
+          var wIso = state.uiIso;
+          var curW = Math.round(Number(state.waterDone[wIso]) || 0);
+          var nextW = (curW === wStep) ? (wStep - 1) : wStep;
+          if (nextW > 0) state.waterDone[wIso] = nextW;
+          else delete state.waterDone[wIso];
+          save();
+          renderLife();
+          renderProgress();
+          return;
+        }
+
         var durBtn = e.target.closest('.dur-btn');
         if (durBtn) {
           if (running) { toast('专注进行中，先结束或重置当前计时'); return; }
@@ -7136,7 +7356,13 @@
         state.selectedWeekBlock = null;
         syncLegacyWeekDay(); save(); renderAll();
       });
-      document.getElementById('wbd-toggle-done').addEventListener('click', function () { if (!state.selectedWeekBlock) return; state.blockDone[state.selectedWeekBlock] = !state.blockDone[state.selectedWeekBlock]; save(); renderAll(); });
+      document.getElementById('wbd-toggle-done').addEventListener('click', function () {
+        if (!state.selectedWeekBlock) return;
+        state.blockDone[state.selectedWeekBlock] = !state.blockDone[state.selectedWeekBlock];
+        var targetWbd = findItemByKey(state.selectedWeekBlock);
+        if (targetWbd && targetWbd.quotaTag) syncWeekQuotaForTag(state.selectedWeekBlock.split('|')[0], targetWbd.quotaTag);
+        save(); renderAll();
+      });
       document.getElementById('wbd-toggle-cancel').addEventListener('click', function () { if (!state.selectedWeekBlock) return; state.skipped[state.selectedWeekBlock] = !state.skipped[state.selectedWeekBlock]; save(); renderAll(); });
 
       document.addEventListener('change', function (e) {
@@ -7801,17 +8027,22 @@
         var snap = JSON.stringify(state);
         var ctx = computeNowContext();
         var dt = parseIso(ctx.todayIso);
+        var nextNoteEl = document.getElementById('wr-next-note');
+        var nextNote = nextNoteEl ? (nextNoteEl.value || '').trim() : '';
+        var summaryText = data.summary + (nextNote ? (' 下周重点：' + nextNote) : '');
         if (!Array.isArray(state.diary)) state.diary = [];
         state.diary.unshift({
           id: 'd' + Date.now(),
           kind: '复盘',
           isoDate: ctx.todayIso,
           date: (dt.getMonth() + 1) + '月' + dt.getDate() + '日',
-          text: data.summary
+          text: summaryText
         });
+        if (nextNoteEl) nextNoteEl.value = '';
         state.lastReviewWeek = data.weekKey;
         save();
         renderProgress();
+        renderList();
         toast('已写入周复盘日记', snap);
       });
       document.getElementById('btn-close-goal').addEventListener('click', function () { closeOverlay('goal-modal'); });
